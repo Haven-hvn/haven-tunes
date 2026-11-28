@@ -128,6 +128,8 @@ export interface HavenConfig {
   ipfsGateway: string;
   synapseBaseUrl: string;
   synapseApiKey: string;
+  filecoinChainId: 314159 | 314;
+  synapseEnableCdn: boolean;
   aolCanisterId: string;
   aolVerifyingContract: string;
   eip712ChainId: number;

@@ -14,6 +14,8 @@ export interface HavenOsBridgeConfig {
   ipfsGateway: string;
   havenAolCanisterId: string;
   icpHost: string;
+  filecoinChainId?: 314159 | 314;
+  synapseEnableCdn?: boolean;
 }
 
 export interface HavenOsBridgeWalletInfo {

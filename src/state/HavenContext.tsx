@@ -245,6 +245,12 @@ export function HavenProvider({ children }: { children: ReactNode }) {
           ipfsGateway: welcome.config.ipfsGateway,
           aolCanisterId: welcome.config.havenAolCanisterId,
           icpHost: welcome.config.icpHost,
+          ...(welcome.config.filecoinChainId === 314 || welcome.config.filecoinChainId === 314159
+            ? { filecoinChainId: welcome.config.filecoinChainId }
+            : {}),
+          ...(typeof welcome.config.synapseEnableCdn === 'boolean'
+            ? { synapseEnableCdn: welcome.config.synapseEnableCdn }
+            : {}),
         });
       }
 
@@ -297,6 +303,12 @@ export function HavenProvider({ children }: { children: ReactNode }) {
         ...(c.ipfsGateway ? { ipfsGateway: c.ipfsGateway } : {}),
         ...(c.havenAolCanisterId ? { aolCanisterId: c.havenAolCanisterId } : {}),
         ...(c.icpHost ? { icpHost: c.icpHost } : {}),
+        ...(c.filecoinChainId === 314 || c.filecoinChainId === 314159
+          ? { filecoinChainId: c.filecoinChainId }
+          : {}),
+        ...(typeof c.synapseEnableCdn === 'boolean'
+          ? { synapseEnableCdn: c.synapseEnableCdn }
+          : {}),
       });
     });
 

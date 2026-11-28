@@ -50,6 +50,28 @@ export function SettingsView() {
             onChange={(e) => haven.updateConfig({ ipfsGateway: e.target.value })}
           />
 
+          <label>Filecoin Network</label>
+          <select
+            className="w2k-input"
+            value={cfg.filecoinChainId}
+            onChange={(e) =>
+              haven.updateConfig({ filecoinChainId: Number(e.target.value) === 314 ? 314 : 314159 })
+            }
+          >
+            <option value={314159}>Filecoin Calibration Testnet (314159)</option>
+            <option value={314}>Filecoin Mainnet (314)</option>
+          </select>
+
+          <label>FilBeam CDN</label>
+          <label className="w2k-check">
+            <input
+              type="checkbox"
+              checked={cfg.synapseEnableCdn}
+              onChange={(e) => haven.updateConfig({ synapseEnableCdn: e.target.checked })}
+            />
+            Enable FilBeam CDN (withCDN) for owner-scoped Filecoin piece retrieval
+          </label>
+
           <label>Filecoin Synapse URL</label>
           <input
             className="w2k-input w2k-mono"

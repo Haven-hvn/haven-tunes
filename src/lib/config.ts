@@ -129,6 +129,8 @@ export const DEFAULT_CONFIG: HavenConfig = {
   ipfsGateway: 'https://w3s.link',
   synapseBaseUrl: 'https://api.synapse.storage',
   synapseApiKey: '',
+  filecoinChainId: 314159,
+  synapseEnableCdn: true,
   aolCanisterId: '3gzy3-kaaaa-aaaan-q6y6q-cai',
   aolVerifyingContract: '0x0000000000000000000000000000000000000000',
   eip712ChainId: 1,

@@ -428,7 +428,63 @@ function rememberLocalRaw(key: string, bytes: Uint8Array): void {
   localRawMediaBytes += bytes.byteLength;
 }
 
-function buildCandidateUrls(item: MediaItem, config: HavenConfig): Array<{ url: string; isSynapse: boolean }> {
+const OWNER_ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
+
+function buildFilbeamUrl(owner: string | undefined, pieceCid: string, chainId: 314159 | 314): string | undefined {
+  if (!owner || !OWNER_ADDR_RE.test(owner)) return undefined;
+  const host = chainId === 314159 ? 'calibration.filbeam.io' : 'filbeam.io';
+  return `https://${owner.toLowerCase()}.${host}/${pieceCid}`;
+}
+
+async function resolveSynapsePieceUrls(item: MediaItem, config: HavenConfig): Promise<string[]> {
+  if (!item.pieceCid || !item.creator || !OWNER_ADDR_RE.test(item.creator)) return [];
+  const primary: 314159 | 314 = config.filecoinChainId === 314 ? 314 : 314159;
+  const alternate: 314159 | 314 = primary === 314159 ? 314 : 314159;
+  const resolved: string[] = [];
+  try {
+    const [{ Synapse }, { getChain }, { tryFrom, resolvePieceUrl, filbeamResolver, chainResolver }, { generatePrivateKey, privateKeyToAccount }] =
+      await Promise.all([
+        import('@filoz/synapse-sdk'),
+        import('@filoz/synapse-core/chains'),
+        import('@filoz/synapse-core/piece'),
+        import('viem/accounts'),
+      ]);
+    const parsed = tryFrom(item.pieceCid);
+    if (parsed == null) return [];
+    const resolvers = config.synapseEnableCdn
+      ? [filbeamResolver, chainResolver]
+      : [chainResolver, filbeamResolver];
+
+    for (const chainId of [primary, alternate] as const) {
+      try {
+        const synapse = Synapse.create({
+          account: privateKeyToAccount(generatePrivateKey()),
+          chain: getChain(chainId) as unknown as NonNullable<Parameters<typeof Synapse.create>[0]['chain']>,
+          source: 'haven-tunes',
+          withCDN: config.synapseEnableCdn,
+        });
+        const url = await resolvePieceUrl({
+          address: item.creator.toLowerCase() as `0x${string}`,
+          client: synapse.client,
+          pieceCid: parsed,
+          resolvers,
+        });
+        if (url && !resolved.includes(url)) resolved.push(url);
+      } catch {
+        // try next Filecoin network
+      }
+    }
+  } catch {
+    // fall through to direct FilBeam & gateway candidates
+  }
+  return resolved;
+}
+
+function buildCandidateUrls(
+  item: MediaItem,
+  config: HavenConfig,
+  extraUrls: string[] = [],
+): Array<{ url: string; isSynapse: boolean }> {
   const candidates: Array<{ url: string; isSynapse: boolean }> = [];
   const seen = new Set<string>();
   const add = (url: string | undefined, isSynapse = false) => {
@@ -440,8 +496,18 @@ function buildCandidateUrls(item: MediaItem, config: HavenConfig): Array<{ url: 
   const gw = (config.ipfsGateway.trim() || 'https://w3s.link').replace(/\/+$/, '');
   const gwIpfs = gw.endsWith('/ipfs') ? gw : `${gw}/ipfs`;
   const synapseBase = (config.synapseBaseUrl.trim() || 'https://api.synapse.storage').replace(/\/+$/, '');
+  const primaryChain: 314159 | 314 = config.filecoinChainId === 314 ? 314 : 314159;
+  const altChain: 314159 | 314 = primaryChain === 314159 ? 314 : 314159;
 
   if (item.pieceCid) {
+    // 1. Owner-scoped FilBeam CDN first (Calibration or Mainnet per Control Panel, then alternate)
+    if (config.synapseEnableCdn) {
+      add(buildFilbeamUrl(item.creator, item.pieceCid, primaryChain));
+      add(buildFilbeamUrl(item.creator, item.pieceCid, altChain));
+    }
+    // 2. On-chain Synapse PDP / FilBeam resolved URLs
+    for (const u of extraUrls) add(u);
+    // 3. Configured Synapse base URL + IPFS fallbacks
     add(`${synapseBase}/piece/${item.pieceCid}`, true);
     add(`${gwIpfs}/${item.pieceCid}`);
     add(`https://w3s.link/ipfs/${item.pieceCid}`);
@@ -464,8 +530,8 @@ export async function fetchAndPrepareMediaUrl(
   config: HavenConfig,
   unlockedKey?: UnlockedGateKey,
 ): Promise<{ objectUrl: string; decrypted: boolean; bytes: number }> {
-  const candidates = buildCandidateUrls(item, config);
-  if (candidates.length === 0) {
+  const initialCandidates = buildCandidateUrls(item, config);
+  if (initialCandidates.length === 0) {
     throw new Error('No IPFS/Filecoin CID or media URL attached to this Arkiv entity.');
   }
 
@@ -473,7 +539,7 @@ export async function fetchAndPrepareMediaUrl(
     ? `piece:${item.pieceCid}`
     : item.fcid
       ? `fcid:${item.fcid}`
-      : `url:${candidates[0].url}`;
+      : `url:${initialCandidates[0].url}`;
 
   const bridge = getHavenOsBridge();
   let raw: Uint8Array | null = null;
@@ -513,60 +579,77 @@ export async function fetchAndPrepareMediaUrl(
 
     let lastErr = 'All gateways failed';
     try {
-      for (const candidate of candidates) {
-        try {
-          const headers: Record<string, string> = {};
-          if (candidate.isSynapse && config.synapseApiKey) {
-            headers['X-API-KEY'] = config.synapseApiKey;
-          }
-          const resp = await fetch(candidate.url, { headers });
-          if (!resp.ok) {
-            lastErr = `HTTP ${resp.status} from ${new URL(candidate.url).host}`;
-            continue;
-          }
+      const resolvedExtra =
+        item.pieceCid && !config.synapseEnableCdn ? await resolveSynapsePieceUrls(item, config) : [];
+      const candidates =
+        resolvedExtra.length > 0 ? buildCandidateUrls(item, config, resolvedExtra) : initialCandidates;
 
-          const headerTotal = Number(resp.headers.get('content-length') || 0);
-          const total = headerTotal > 0 ? headerTotal : item.sizeBytes || undefined;
+      const tryFetch = async (list: Array<{ url: string; isSynapse: boolean }>): Promise<Uint8Array | null> => {
+        for (const candidate of list) {
+          try {
+            const headers: Record<string, string> = {};
+            if (candidate.isSynapse && config.synapseApiKey) {
+              headers['X-API-KEY'] = config.synapseApiKey;
+            }
+            const resp = await fetch(candidate.url, { headers });
+            if (!resp.ok) {
+              lastErr = `HTTP ${resp.status} from ${new URL(candidate.url).host}`;
+              continue;
+            }
 
-          if (resp.body && bridge?.connectedToHost) {
-            const reader = resp.body.getReader();
-            const chunks: Uint8Array[] = [];
-            let loaded = 0;
-            let lastEmit = 0;
-            for (;;) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              if (value) {
-                chunks.push(value);
-                loaded += value.byteLength;
-                const now = Date.now();
-                if (now - lastEmit >= 100) {
-                  lastEmit = now;
-                  bridge.reportTransfer({
-                    id: transferId,
-                    direction: 'download',
-                    label,
-                    from: fromSource,
-                    to: 'Haven Tunes (Haven OS Cache)',
-                    loaded,
-                    ...(total ? { total } : {}),
-                    status: 'active',
-                  });
+            const headerTotal = Number(resp.headers.get('content-length') || 0);
+            const total = headerTotal > 0 ? headerTotal : item.sizeBytes || undefined;
+
+            if (resp.body && bridge?.connectedToHost) {
+              const reader = resp.body.getReader();
+              const chunks: Uint8Array[] = [];
+              let loaded = 0;
+              let lastEmit = 0;
+              for (;;) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value) {
+                  chunks.push(value);
+                  loaded += value.byteLength;
+                  const now = Date.now();
+                  if (now - lastEmit >= 100) {
+                    lastEmit = now;
+                    bridge.reportTransfer({
+                      id: transferId,
+                      direction: 'download',
+                      label,
+                      from: fromSource,
+                      to: 'Haven Tunes (Haven OS Cache)',
+                      loaded,
+                      ...(total ? { total } : {}),
+                      status: 'active',
+                    });
+                  }
                 }
               }
+              const buf = new Uint8Array(loaded);
+              let offset = 0;
+              for (const chunk of chunks) {
+                buf.set(chunk, offset);
+                offset += chunk.byteLength;
+              }
+              return buf;
             }
-            raw = new Uint8Array(loaded);
-            let offset = 0;
-            for (const chunk of chunks) {
-              raw.set(chunk, offset);
-              offset += chunk.byteLength;
-            }
-          } else {
-            raw = new Uint8Array(await resp.arrayBuffer());
+            return new Uint8Array(await resp.arrayBuffer());
+          } catch (err) {
+            lastErr = err instanceof Error ? err.message : String(err);
           }
-          break;
-        } catch (err) {
-          lastErr = err instanceof Error ? err.message : String(err);
+        }
+        return null;
+      };
+
+      raw = await tryFetch(candidates);
+
+      // If direct FilBeam + gateway candidates missed on a sealed Filecoin piece, resolve on-chain PDP SPs
+      if (!raw && item.pieceCid && config.synapseEnableCdn) {
+        const pdpUrls = await resolveSynapsePieceUrls(item, config);
+        if (pdpUrls.length > 0) {
+          raw = await tryFetch(pdpUrls.map((url) => ({ url, isSynapse: false })));
         }
       }
 
