@@ -10,7 +10,10 @@ import {
 import type { HavenAolChainVariant, HavenConfig, MediaItem } from '../types';
 import { aolVariantFor, currentEpochNow } from './config';
 import { type Eip1193Provider, signTypedDataV4 } from './evm';
+import { decryptFileFee, isFeeEnvelope } from './fee';
 import { getHavenOsBridge } from './osBridge';
+
+export { decryptFileFee, decryptFileFeeRange, deriveFeeKid, encryptFileFee, isFeeEnvelope } from './fee';
 
 const ChainVariantIdl = IDL.Variant({
   EthMainnet: IDL.Null,
@@ -314,6 +317,11 @@ export async function decryptMediaBytes(
     } catch {
       // fall back to direct key material
     }
+  }
+
+  // Format 0: FEE (FRC-0120) COSE_Encrypt Tag 96 / COSE_Encrypt0 Tag 16 streaming envelope
+  if (isFeeEnvelope(ciphertext)) {
+    return decryptFileFee(ciphertext, contentKeyBytes);
   }
 
   const aesKey = await importAesKey(contentKeyBytes);
