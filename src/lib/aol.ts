@@ -10,10 +10,17 @@ import {
 import type { HavenAolChainVariant, HavenConfig, MediaItem } from '../types';
 import { aolVariantFor, currentEpochNow } from './config';
 import { type Eip1193Provider, signTypedDataV4 } from './evm';
-import { decryptFileFee, isFeeEnvelope } from './fee';
+import { decryptFileFee } from './fee';
+import {
+  closeFeeStreamSession,
+  ensureFeeStreamServiceWorker,
+  FeeStreamingSession,
+  registerFeeStreamSession,
+} from './feeStream';
 import { getHavenOsBridge } from './osBridge';
 
 export { decryptFileFee, decryptFileFeeRange, deriveFeeKid, encryptFileFee, isFeeEnvelope } from './fee';
+export { closeFeeStreamSession, ensureFeeStreamServiceWorker, FeeStreamingSession } from './feeStream';
 
 const ChainVariantIdl = IDL.Variant({
   EthMainnet: IDL.Null,
@@ -475,6 +482,48 @@ export async function fetchAndPrepareMediaUrl(
   // 2. Fall back to in-memory cache (for standalone mode)
   if (!raw) {
     raw = localRawMediaCache.get(cacheKey) ?? null;
+  }
+
+  // 2b. Progressive seekable FEE streaming (O(1) CARv1 index + pre-unwrapped CEK + HTTP Range)
+  if (!raw && item.encrypted && unlockedKey) {
+    const swReady = await ensureFeeStreamServiceWorker();
+    if (swReady) {
+      let contentKeyBytes = unlockedKey.rawKeyMaterial;
+      if (unlockedKey.vetKey) {
+        try {
+          const unwrapped = unwrapIbeAesKey(unlockedKey.vetKey, item.gateJsonStr, item.gateJson);
+          if (unwrapped && unwrapped.byteLength === 32) {
+            contentKeyBytes = unwrapped;
+          }
+        } catch {
+          // Use rawKeyMaterial
+        }
+      }
+      for (const candidate of initialCandidates) {
+        try {
+          const headers: Record<string, string> = {};
+          if (candidate.isSynapse && config.synapseApiKey) {
+            headers['X-API-KEY'] = config.synapseApiKey;
+          }
+          const session = await FeeStreamingSession.open({
+            url: candidate.url,
+            headers,
+            kek: contentKeyBytes,
+            mimeType: item.mimeType || 'video/mp4',
+          });
+          if (session) {
+            const streamUrl = registerFeeStreamSession(session);
+            return {
+              objectUrl: streamUrl,
+              decrypted: true,
+              bytes: session.totalPlaintextLength,
+            };
+          }
+        } catch {
+          // Try next candidate or fall back to full-buffer download
+        }
+      }
+    }
   }
 
   // 3. Fetch across candidate gateways (Synapse + IPFS fallbacks) on cache miss
