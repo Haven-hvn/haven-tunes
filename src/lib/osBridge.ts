@@ -248,6 +248,7 @@ export function registerHavenOsBridge(options?: {
   >();
   const listeners = new Map<string, Set<(...args: unknown[]) => void>>();
   const welcomeWaiters: Array<(p: HavenOsWelcomePayload) => void> = [];
+  const outboundQueue: Array<{ id: string; msg: HavenOsBridgeRequest }> = [];
 
   const emit = (event: string, data: unknown) => {
     const set = listeners.get(event);
@@ -263,9 +264,10 @@ export function registerHavenOsBridge(options?: {
 
   const rpc = (method: string, params?: unknown, timeoutMs = 45_000): Promise<unknown> => {
     const id = `hos-${Date.now().toString(36)}-${++seq}`;
-    const target = hostOrigin || "*";
     return new Promise((resolve, reject) => {
       const timer = window.setTimeout(() => {
+        const queueIndex = outboundQueue.findIndex((entry) => entry.id === id);
+        if (queueIndex >= 0) outboundQueue.splice(queueIndex, 1);
         pending.delete(id);
         reject(new Error(`Haven OS bridge timeout for ${method}`));
       }, timeoutMs);
@@ -277,8 +279,21 @@ export function registerHavenOsBridge(options?: {
         method,
         params,
       };
-      window.parent.postMessage(msg, target);
+      if (hostOrigin) {
+        window.parent.postMessage(msg, hostOrigin);
+      } else {
+        outboundQueue.push({ id, msg });
+      }
     });
+  };
+
+  const flushOutboundQueue = () => {
+    if (!hostOrigin) return;
+    while (outboundQueue.length > 0) {
+      const entry = outboundQueue.shift();
+      if (!entry) break;
+      window.parent.postMessage(entry.msg, hostOrigin);
+    }
   };
 
   const provider: BridgeEip1193Provider = {
@@ -309,6 +324,7 @@ export function registerHavenOsBridge(options?: {
       hostOrigin = ev.origin;
       connectedToHost = true;
       welcomePayload = data.payload;
+      flushOutboundQueue();
       while (welcomeWaiters.length > 0) {
         welcomeWaiters.shift()?.(data.payload);
       }
@@ -417,6 +433,16 @@ export function registerHavenOsBridge(options?: {
       return () => provider.removeListener(event, listener as (...args: unknown[]) => void);
     },
     destroy: () => {
+      while (outboundQueue.length > 0) {
+        const entry = outboundQueue.shift();
+        if (!entry) break;
+        const pendingEntry = pending.get(entry.id);
+        if (pendingEntry) {
+          clearTimeout(pendingEntry.timer);
+          pending.delete(entry.id);
+          pendingEntry.reject(new Error("Haven OS bridge destroyed"));
+        }
+      }
       window.removeEventListener("message", onMessage);
       window.removeEventListener("eip6963:requestProvider", onRequestProvider);
       singletonClient = null;
