@@ -24,12 +24,14 @@ export function StatusBar({ items, onCreatePlaylist, onGenius }: StatusBarProps)
   return (
     <footer className="w2k-statusbar">
       <div className="w2k-sb-controls">
-        <button className="w2k-btn w2k-btn-xs" onClick={onCreatePlaylist} title="New Playlist">
+        <button className="w2k-btn w2k-btn-xs" onClick={onCreatePlaylist} title="New Playlist" aria-label="New playlist">
           +
         </button>
         <button
           className={`w2k-btn w2k-btn-xs ${player.shuffle ? 'pressed' : ''}`}
           onClick={player.toggleShuffle}
+          aria-label="Shuffle"
+          aria-pressed={player.shuffle}
           title="Shuffle"
         >
           🔀
@@ -37,6 +39,8 @@ export function StatusBar({ items, onCreatePlaylist, onGenius }: StatusBarProps)
         <button
           className={`w2k-btn w2k-btn-xs ${player.repeat !== 'off' ? 'pressed' : ''}`}
           onClick={player.cycleRepeat}
+          aria-label={`Repeat: ${player.repeat}`}
+          aria-pressed={player.repeat !== 'off'}
           title={`Repeat: ${player.repeat}`}
         >
           {player.repeat === 'one' ? '🔂' : '🔁'}
