@@ -92,8 +92,9 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
             <div
               key={c.key}
               className={`w2k-card ${isSel ? 'selected' : ''}`}
+              role="button"
               tabIndex={0}
-              aria-label={c.title}
+              aria-label={`${c.title}, ${c.sub}${c.lead.gate ? (standing === 'member' ? ', unlocked' : ', locked') : ''}`}
               onClick={() => onSelect(c.lead.id)}
               onDoubleClick={() => void player.playItem(c.lead, c.tracks)}
               onKeyDown={(e) => {
@@ -105,7 +106,7 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
               }}
             >
               <div className="w2k-jewel">
-                <img src={c.cover} alt={c.title} />
+                <img src={c.cover} alt="" />
                 <span className="w2k-jewel-badge">
                   {c.lead.gate ? (
                     standing === 'member' ? (
