@@ -165,7 +165,7 @@ export function MenuBar({
               <button onClick={() => act(() => void haven.connect())}>Connect wallet…</button>
             )}
             <button onClick={() => act(haven.clearKeyring)}>
-              Lock unlocked folders ({Object.keys(haven.keyring).length})
+              Lock folders again ({Object.keys(haven.keyring).length})
             </button>
             <div className="win2k-sep" />
             <button onClick={() => act(() => setSource('community'))}>Browse shared files</button>
