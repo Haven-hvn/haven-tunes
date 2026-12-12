@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import type { SourceId } from '../types';
 import { useHaven } from '../state/HavenContext';
 import { usePlayer } from '../state/PlayerContext';
@@ -12,6 +13,14 @@ interface SidebarProps {
 export function Sidebar({ source, onSelect }: SidebarProps) {
   const haven = useHaven();
   const player = usePlayer();
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const cancelRef = useRef(false);
+  const commitRename = (id: string) => {
+    const n = draft.trim();
+    if (n) haven.renamePlaylist(id, n);
+    setRenamingId(null);
+  };
   const current = player.currentItem;
 
   const musicCount = haven.allItems.filter((i) => i.kind === 'audio').length;
@@ -137,17 +146,50 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
           <span>Top 25 Most Played</span>
         </button>
 
-        {haven.playlists.map((pl) => (
-          <button
-            key={pl.id}
-            className={`w2k-sb-item ${source === pl.id ? 'active' : ''}`} aria-current={source === pl.id ? 'true' : undefined}
-            onClick={() => onSelect(pl.id as SourceId)}
-          >
-            <span>♫</span>
-            <span className="w2k-truncate">{pl.name}</span>
-            <em className="w2k-sb-count">{pl.trackIds.length}</em>
-          </button>
-        ))}
+        {haven.playlists.map((pl) =>
+          renamingId === pl.id ? (
+            <input
+              key={pl.id}
+              className="w2k-sb-item w2k-input"
+              aria-label="Playlist name"
+              value={draft}
+              autoFocus
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitRename(pl.id);
+                if (e.key === 'Escape') {
+                  cancelRef.current = true;
+                  setRenamingId(null);
+                }
+              }}
+              onBlur={() => {
+                if (cancelRef.current) {
+                  cancelRef.current = false;
+                  return;
+                }
+                commitRename(pl.id);
+              }}
+            />
+          ) : (
+            <button
+              key={pl.id}
+              className={`w2k-sb-item ${source === pl.id ? 'active' : ''}`} aria-current={source === pl.id ? 'true' : undefined}
+              title={`${pl.name} (F2 to rename)`}
+              onClick={() => onSelect(pl.id as SourceId)}
+              onKeyDown={(e) => {
+                if (e.key === 'F2') {
+                  e.preventDefault();
+                  setDraft(pl.name);
+                  setRenamingId(pl.id);
+                }
+              }}
+            >
+              <span>♫</span>
+              <span className="w2k-truncate">{pl.name}</span>
+              <em className="w2k-sb-count">{pl.trackIds.length}</em>
+            </button>
+          ),
+        )}
       </div>
 
       {/* Classic bottom-left Now Playing Artwork Box */}
