@@ -27,11 +27,11 @@ export const ENUM_TO_MIME: Readonly<Record<number, string>> = {
 
 export const ARKIV_PRESETS: Record<'rabdi' | 'localhost', { label: string; rpcUrl: string }> = {
   rabdi: {
-    label: 'Arkiv Rabdi Testnet (Default)',
+    label: 'Rabdi shelf (default)',
     rpcUrl: 'https://rpc.rabdi.db-chain.testnet.arkiv.network',
   },
   localhost: {
-    label: 'Local Arkiv Node (127.0.0.1:8545)',
+    label: 'This computer (local)',
     rpcUrl: 'http://127.0.0.1:8545',
   },
 };

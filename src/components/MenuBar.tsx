@@ -175,13 +175,21 @@ export function MenuBar({
       </div>
 
       <div className="win2k-menubar-right">
-        {haven.osBridgeActive && (
+        {haven.osBridgeActive ? (
           <span
             className="win2k-net-pill"
             title="Connected to the desktop — your unlocks are shared with its other apps"
           >
             <span className="win2k-led ok" />
             DESKTOP ✓
+          </span>
+        ) : (
+          <span
+            className="win2k-net-pill"
+            title="You're viewing this app on its own. Open it inside Desktop 98 and your wallet and unlocks are shared with the other apps."
+          >
+            <span className="win2k-led busy" />
+            STANDALONE
           </span>
         )}
         <span className="win2k-net-pill" title={haven.config.arkivRpcUrl}>

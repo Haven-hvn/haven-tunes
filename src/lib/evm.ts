@@ -44,7 +44,7 @@ export async function connectWallet(): Promise<{
 }> {
   const found = getBestInjectedProvider();
   if (!found) {
-    throw new Error('No EVM wallet detected (install MetaMask, Rabby, or connect via Haven OS).');
+    throw new Error('No wallet found — install MetaMask or Rabby, or connect one on the desktop.');
   }
   const accounts = (await found.provider.request({ method: 'eth_requestAccounts' })) as string[];
   if (!accounts || accounts.length === 0) {

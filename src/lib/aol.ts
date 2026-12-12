@@ -455,7 +455,7 @@ export async function fetchAndPrepareMediaUrl(
 ): Promise<{ objectUrl: string; decrypted: boolean; bytes: number }> {
   const initialCandidates = buildCandidateUrls(item, config);
   if (initialCandidates.length === 0) {
-    throw new Error('No IPFS/Filecoin CID or media URL attached to this Arkiv entity.');
+    throw new Error('This file has no playable copy attached yet.');
   }
 
   const cacheKey = item.pieceCid
@@ -529,14 +529,14 @@ export async function fetchAndPrepareMediaUrl(
   // 3. Fetch across candidate gateways (Synapse + IPFS fallbacks) on cache miss
   if (!raw) {
     const transferId = `ht-dl-${item.cid || item.id}`;
-    const label = item.title || item.cid || 'Haven media';
+    const label = item.title || item.cid || 'Shared file';
     const fromSource = item.pieceCid ? 'Filecoin Synapse (Sealed)' : 'IPFS Gateway';
     bridge?.reportTransfer({
       id: transferId,
       direction: 'download',
       label,
       from: fromSource,
-      to: 'Haven Tunes (Haven OS Cache)',
+      to: 'Music & Video (this device)',
       loaded: 0,
       ...(item.sizeBytes ? { total: item.sizeBytes } : {}),
       status: 'active',
@@ -584,7 +584,7 @@ export async function fetchAndPrepareMediaUrl(
                       direction: 'download',
                       label,
                       from: fromSource,
-                      to: 'Haven Tunes (Haven OS Cache)',
+                      to: 'Music & Video (this device)',
                       loaded,
                       ...(total ? { total } : {}),
                       status: 'active',
@@ -627,7 +627,7 @@ export async function fetchAndPrepareMediaUrl(
         direction: 'download',
         label,
         from: fromSource,
-        to: 'Haven Tunes (Haven OS Cache)',
+        to: 'Music & Video (this device)',
         loaded: raw.byteLength,
         total: raw.byteLength,
         status: 'done',
@@ -658,7 +658,7 @@ export async function fetchAndPrepareMediaUrl(
 
   if (item.encrypted) {
     if (!unlockedKey) {
-      throw new Error('Encrypted DataDAO item — unlock this gate via Haven-AOL VetKD first.');
+      throw new Error('This one is locked — unlock its folder once first.');
     }
     const plain = await decryptMediaBytes(raw, unlockedKey, item.gateJsonStr, item.gateJson);
     const blob = new Blob([toArrayBuffer(plain)], { type: item.mimeType || 'video/mp4' });

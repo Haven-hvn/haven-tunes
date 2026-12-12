@@ -88,7 +88,7 @@ export function SettingsView() {
             onChange={(e) => haven.updateConfig({ synapseApiKey: e.target.value })}
           />
 
-          <label>Haven-AOL Canister</label>
+          <label>Unlock helper address</label>
           <input
             className="w2k-input w2k-mono"
             value={cfg.aolCanisterId}
