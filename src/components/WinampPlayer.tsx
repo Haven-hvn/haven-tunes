@@ -30,7 +30,7 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
         {win(S['MAIN.BMP']!,'WINAMP',( <>
           <Sprite url={S['TITLEBAR.BMP']} x={0} y={0} w={275} h={14} scale={sc}/>
           <div style={{position:'absolute',left:8,top:24,width:259,height:34,overflow:'hidden',color:skin.textColor||'#00e000',fontFamily:'monospace'}}>
-            <div style={{fontSize:11,whiteSpace:'nowrap',textOverflow:'ellipsis',overflow:'hidden'}}>{p.currentItem?`${p.currentItem.artist} - ${p.currentItem.title}`:'HAVEN TUNES'}</div>
+            <div style={{fontSize:11,whiteSpace:'nowrap',textOverflow:'ellipsis',overflow:'hidden'}}>{p.currentItem?`${p.currentItem.artist} - ${p.currentItem.title}`:'MUSIC & VIDEO'}</div>
             <div style={{display:'flex',justifyContent:'space-between',fontSize:10}}><span>{p.loadStatus||(p.isPlaying?'TRACKING':'STOPPED')}{p.shuffle?' SHUF':''}{p.repeat!=='off'?` REP:${p.repeat.toUpperCase()}`:''}</span><span>{fmt(p.currentTime)} / {fmt(p.duration)}</span></div>
           </div>
           <div style={{position:'absolute',left:16,top:66,width:243,height:12,cursor:'pointer'}} onClick={(e)=>{const r=e.currentTarget.getBoundingClientRect();p.seek(((e.clientX-r.left)/r.width)*(p.duration||1));}} title="Seek">
