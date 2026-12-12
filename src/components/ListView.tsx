@@ -122,6 +122,7 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
                 <td className="w2k-col-play">
                   <button
                     className="w2k-row-play"
+                    aria-label={`Play ${item.title}`}
                     title="Play / Open"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -192,6 +193,7 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
                   <td>
                     <button
                       className="w2k-row-play"
+                      aria-label={`Remove ${item.title} from playlist`}
                       title="Remove from playlist"
                       onClick={(e) => {
                         e.stopPropagation();
