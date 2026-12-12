@@ -90,7 +90,7 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
           onClick={() => onSelect('community')}
         >
           <span>◎</span>
-          <span>Community Feed</span>
+          <span>Shared files</span>
         </button>
         <button
           className={`w2k-sb-item ${source === 'settings' ? 'active' : ''}`} aria-current={source === 'settings' ? 'true' : undefined}

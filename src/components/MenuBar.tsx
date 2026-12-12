@@ -162,13 +162,13 @@ export function MenuBar({
                 Disconnect Wallet ({haven.wallet.address?.slice(0, 6)}…{haven.wallet.address?.slice(-4)})
               </button>
             ) : (
-              <button onClick={() => act(() => void haven.connect())}>Connect EVM Wallet…</button>
+              <button onClick={() => act(() => void haven.connect())}>Connect wallet…</button>
             )}
             <button onClick={() => act(haven.clearKeyring)}>
               Lock unlocked folders ({Object.keys(haven.keyring).length})
             </button>
             <div className="win2k-sep" />
-            <button onClick={() => act(() => setSource('community'))}>Browse Community Feed</button>
+            <button onClick={() => act(() => setSource('community'))}>Browse shared files</button>
           </div>
         )}
       </div>
