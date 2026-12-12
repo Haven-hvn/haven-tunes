@@ -92,8 +92,17 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
             <div
               key={c.key}
               className={`w2k-card ${isSel ? 'selected' : ''}`}
+              tabIndex={0}
+              aria-label={c.title}
               onClick={() => onSelect(c.lead.id)}
               onDoubleClick={() => void player.playItem(c.lead, c.tracks)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void player.playItem(c.lead, c.tracks);
+                else if (e.key === ' ') {
+                  e.preventDefault();
+                  onSelect(c.lead.id);
+                }
+              }}
             >
               <div className="w2k-jewel">
                 <img src={c.cover} alt={c.title} />

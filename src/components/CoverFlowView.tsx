@@ -62,7 +62,19 @@ export function CoverFlowView({ items, selectedId, onSelect }: CoverFlowViewProp
             return (
               <div
                 key={item.id}
+                tabIndex={0}
+                aria-label={item.title}
                 className={`w2k-cf-item ${offset === 0 ? 'center' : ''}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (offset === 0) void player.playItem(item, items);
+                    else {
+                      setActiveIdx(idx);
+                      onSelect(item.id);
+                    }
+                  }
+                }}
                 style={{
                   transform: `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg)`,
                   zIndex: 20 - Math.abs(offset),
