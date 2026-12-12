@@ -180,7 +180,10 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
                         key={n}
+                        type="button"
                         className={`w2k-star ${n <= item.rating ? 'on' : ''}`}
+                        aria-label={`Rate ${n} star${n > 1 ? 's' : ''}`}
+                        aria-pressed={n <= item.rating}
                         onClick={() => haven.setRating(item.id, n === item.rating ? 0 : n)}
                       >
                         ★
