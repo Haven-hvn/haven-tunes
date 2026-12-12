@@ -211,7 +211,7 @@ export function Toolbar({
           className={`w2k-btn ${winampMode ? 'w2k-nav-btn' : ''}`}
           onClick={onToggleWinamp}
           aria-pressed={!!winampMode}
-          title="Winamp mode — classic .wsz skins"
+          title="Winamp mode"
         >🎛️ Winamp</button>
         <button
           className={`w2k-btn w2k-wallet-btn ${haven.wallet.connected ? 'connected' : ''}`}

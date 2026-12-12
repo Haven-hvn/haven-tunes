@@ -204,7 +204,7 @@ export function MenuBar({
         {haven.osBridgeActive ? (
           <span
             className="win2k-net-pill"
-            title="Connected to the desktop — your unlocks are shared with its other apps"
+            title="Connected to the desktop — unlocks are shared"
           >
             <span className="win2k-led ok" />
             DESKTOP ✓
@@ -212,7 +212,7 @@ export function MenuBar({
         ) : (
           <span
             className="win2k-net-pill"
-            title="You're viewing this app on its own. Open it inside Desktop 98 and your wallet and unlocks are shared with the other apps."
+            title="Open inside Desktop 98 to share your wallet and unlocks"
           >
             <span className="win2k-led busy" />
             STANDALONE

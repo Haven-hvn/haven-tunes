@@ -141,12 +141,12 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
                     </span>
                   )}
                   {item.mcapUsd != null && item.mcapUsd > 0 && (
-                    <span className="w2k-chip" title="Market Cap Unlock Threshold">
+                    <span className="w2k-chip" title="Unlocks at this market cap">
                       ${item.mcapUsd.toLocaleString()}
                     </span>
                   )}
                   {item.attestation?.verified && (
-                    <span className="w2k-chip attn" title="Cryptographic holder attestation verified">
+                    <span className="w2k-chip attn" title="Holder checked">
                       ✓ Holder
                     </span>
                   )}
