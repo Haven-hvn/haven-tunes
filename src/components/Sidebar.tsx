@@ -176,6 +176,10 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
               className={`w2k-sb-item ${source === pl.id ? 'active' : ''}`} aria-current={source === pl.id ? 'true' : undefined}
               title={`${pl.name} (F2 to rename)`}
               onClick={() => onSelect(pl.id as SourceId)}
+              onDoubleClick={() => {
+                setDraft(pl.name);
+                setRenamingId(pl.id);
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'F2') {
                   e.preventDefault();
