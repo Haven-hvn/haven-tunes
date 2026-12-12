@@ -131,7 +131,8 @@ function HavenTunesShell() {
   const handleCreatePlaylist = () => {
     const pl = haven.createPlaylist();
     selectSource(pl.id as SourceId);
-    haven.showToast(`Created "${pl.name}".`, 'ok');
+    setPlaylistDraft(pl.name);
+    setRenamingPlaylist(true);
   };
 
   const handleGenius = () => {
