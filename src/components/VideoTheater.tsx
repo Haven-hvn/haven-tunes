@@ -16,7 +16,7 @@ export function VideoTheater() {
       <div className="w2k-theater-bar">
         <span>
           <strong>{isImage ? 'Image Viewer:' : 'Video Theater:'}</strong> {item.title} — {item.artist}
-          {item.dripIdx != null ? ` [Drip #${item.dripIdx}]` : ''}
+          {item.dripIdx != null ? ` [Series #${item.dripIdx}]` : ''}
           {item.encrypted ? ' [unlocked file]' : ''}
         </span>
         <div className="w2k-theater-actions">
@@ -25,7 +25,7 @@ export function VideoTheater() {
             <a
               className="w2k-btn w2k-btn-xs"
               href={downloadUrl}
-              download={item.title || 'haven-media'}
+              download={item.title || 'media-file'}
               style={{ textDecoration: 'none' }}
             >
               Save
