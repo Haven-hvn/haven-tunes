@@ -1133,3 +1133,7 @@ tr.selected .w2k-star.on {
   padding: 0 4px;
   font-size: 10.5px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .w2k-eq.playing span { animation: none !important; }
+}
