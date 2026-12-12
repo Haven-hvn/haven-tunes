@@ -57,38 +57,47 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
       </div>
     </div>);
 }
-// Placeholder skin shipped in the repo (public/skins/). TODO: load .wsz skins
-// from Arkiv/Filecoin later — for now this single bundled file is the only entry.
+// Bundled placeholder shipped in the repo (public/skins/), plus any .wsz
+// files found in the Haven library (Arkiv feed -> IPFS/Filecoin media).
 const PLACEHOLDER_SKIN = {
   file: 'd632abee67ceb6878aa5ba3770bb7894.wsz',
   name: '(Tenchi Muyo!) Aeka',
   author: 'Elwen Skye',
 };
-export function SkinPicker({open,onClose,activeId,onPickParsed}:{open:boolean;onClose:()=>void;activeId:string|null;onPickParsed:(s:WinampSkin)=>void}){
-  const [loading,setLoading]=useState(false); const [error,setError]=useState<string|null>(null);
+export function SkinPicker({open,onClose,activeId,candidates,onPickItem,onPickCandidate,onRefresh}:{open:boolean;onClose:()=>void;activeId:string|null;candidates:{item:MediaItem;label:string}[];onPickItem:(s:WinampSkin)=>void;onPickCandidate:(c:{item:MediaItem;label:string})=>Promise<WinampSkin>;onRefresh:()=>void}){
+  const [loadingId,setLoadingId]=useState<string|null>(null); const [error,setError]=useState<string|null>(null);
   if(!open) return null;
-  const pick = async () => {
-    setLoading(true); setError(null);
+  const pickBundled = async () => {
+    setLoadingId(PLACEHOLDER_SKIN.file); setError(null);
     try {
-      const url = `${import.meta.env.BASE_URL}skins/${PLACEHOLDER_SKIN.file}`;
-      const res = await fetch(url);
+      const res = await fetch(`${import.meta.env.BASE_URL}skins/${PLACEHOLDER_SKIN.file}`);
       if (!res.ok) throw new Error(`Skin file missing from repo (${res.status})`);
-      onPickParsed(await parseWsz(await res.arrayBuffer(), PLACEHOLDER_SKIN.file, PLACEHOLDER_SKIN.name));
+      onPickItem(await parseWsz(await res.arrayBuffer(), PLACEHOLDER_SKIN.file, PLACEHOLDER_SKIN.name));
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not load that skin.'); }
-    finally { setLoading(false); }
+    finally { setLoadingId(null); }
   };
   return (<div className="wa-modal-back" onClick={onClose}><div className="wa-modal" role="dialog" aria-modal="true" aria-label="Choose a Winamp skin" onClick={e=>e.stopPropagation()}>
     <div className="wa-modal-head"><strong>Skin Browser — pick a .wsz</strong><button className="w2k-btn w2k-btn-xs" onClick={onClose}>✕</button></div>
-    <p className="wa-modal-sub">One placeholder skin for now — loading .wsz files from Arkiv/Filecoin comes later.</p>
+    <p className="wa-modal-sub">The bundled placeholder, plus any .wsz files shared to Haven (Arkiv / Filecoin) — just pick one.</p>
     <div className="wa-skin-grid">
-      <button className={`wa-skin-card ${activeId===PLACEHOLDER_SKIN.file?'active':''}`} onClick={()=>void pick()} disabled={loading}>
+      <button className={`wa-skin-card ${activeId===PLACEHOLDER_SKIN.file?'active':''}`} onClick={()=>void pickBundled()} disabled={!!loadingId}>
         <span className="wa-skin-preview"><span style={{fontSize:28}}>🎛️</span></span>
         <strong>{PLACEHOLDER_SKIN.name}</strong>
         <small>{PLACEHOLDER_SKIN.author} · bundled placeholder</small>
-        {loading&&<small>Loading skin…</small>}
+        {loadingId===PLACEHOLDER_SKIN.file&&<small>Loading skin…</small>}
       </button>
+      {candidates.map(c=>(<button key={c.item.id} className={`wa-skin-card ${activeId===c.item.id?'active':''}`} disabled={!!loadingId}
+        onClick={async()=>{setLoadingId(c.item.id); setError(null);
+          try{ onPickItem(await onPickCandidate(c)); }
+          catch(e){ setError(e instanceof Error?e.message:'Could not load that skin.'); } finally{ setLoadingId(null); }}}>
+        <span className="wa-skin-preview"><span style={{fontSize:28}}>🎛️</span></span>
+        <strong>{c.label}</strong>
+        <small>{c.item.artist} · Haven library{c.item.sizeBytes?` · ${(c.item.sizeBytes/1024).toFixed(0)} KB`:''}{c.item.encrypted?' · locked file':''}</small>
+        {loadingId===c.item.id&&<small>Loading skin…</small>}
+      </button>))}
     </div>
+    {candidates.length===0&&<p className="wa-modal-sub">No .wsz skins in the Haven library yet — share one to this desktop and it will appear here next to the placeholder.</p>}
     {error&&<p className="wa-modal-sub" role="alert">⚠ {error}</p>}
-    <div className="wa-modal-foot"><button className="w2k-btn" onClick={onClose}>Cancel</button></div>
+    <div className="wa-modal-foot"><button className="w2k-btn" onClick={onRefresh}>↻ Look again</button><button className="w2k-btn" onClick={onClose}>Cancel</button></div>
   </div></div>);
 }

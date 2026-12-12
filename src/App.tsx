@@ -12,7 +12,9 @@ import { CoverFlowView } from './components/CoverFlowView';
 import { SettingsView } from './components/SettingsView';
 import { StatusBar } from './components/StatusBar';
 import { WinampPlayer, SkinPicker } from './components/WinampPlayer';
-import { builtinSkin, type WinampSkin } from './lib/winampSkin';
+import { builtinSkin, parseWsz, type WinampSkin } from './lib/winampSkin';
+import { skinCandidates } from './lib/skinCatalog';
+import { fetchAndPrepareMediaUrl } from './lib/aol';
 
 function formatSize(bytes?: number): string {
   if (!bytes || bytes <= 0) return '—';
@@ -45,6 +47,18 @@ function HavenTunesShell() {
   const toggleWinamp = useCallback(() => {
     setWinampMode((on) => { if (!on) setSkinPickerOpen(true); return !on; });
   }, []);
+  // Load a .wsz from the Haven library: same Arkiv/Filecoin fetch path as
+  // playback (fetchAndPrepareMediaUrl), unlocking gated files first.
+  const loadLibrarySkin = useCallback(async (c: { item: import('./types').MediaItem; label: string }) => {
+    let key = c.item.gate ? haven.keyring[c.item.gate.gateId] : undefined;
+    if (c.item.encrypted && c.item.gate && !key) {
+      key = (await haven.unlockGate(c.item.gate.gateId, c.item.epoch)) ?? undefined;
+      if (!key) throw new Error('Unlock that folder first, then pick the skin again.');
+    }
+    const { objectUrl } = await fetchAndPrepareMediaUrl(c.item, haven.config, key);
+    const bytes = await (await fetch(objectUrl)).arrayBuffer();
+    return parseWsz(bytes, c.item.id, c.label, c.item.id);
+  }, [haven]);
 
   const selectSource = useCallback((next: SourceId) => {
     setSource((cur) => {
@@ -303,7 +317,10 @@ function HavenTunesShell() {
         open={skinPickerOpen}
         onClose={() => setSkinPickerOpen(false)}
         activeId={activeSkin.id}
-        onPickParsed={(s) => { setActiveSkin(s); setSkinPickerOpen(false); setWinampMode(true); haven.showToast(`Winamp skin "${s.name}" loaded.`, 'ok'); }}
+        candidates={skinCandidates(haven.allItems)}
+        onPickCandidate={loadLibrarySkin}
+        onRefresh={() => void haven.refreshLibrary(true)}
+        onPickItem={(s) => { setActiveSkin(s); setSkinPickerOpen(false); setWinampMode(true); haven.showToast(`Winamp skin "${s.name}" loaded.`, 'ok'); }}
       />
       {!winampMode && <StatusBar items={visibleItems} onCreatePlaylist={handleCreatePlaylist} onGenius={handleGenius} />}
 
