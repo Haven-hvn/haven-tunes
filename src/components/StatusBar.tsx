@@ -52,12 +52,12 @@ export function StatusBar({ items, onCreatePlaylist, onGenius }: StatusBarProps)
 
       <div className="w2k-sb-center">
         {items.length} item{items.length === 1 ? '' : 's'}, {fmtTotal(items)}
-        {haven.lastScanMs != null ? ` · last check took ${haven.lastScanMs}ms` : ''}
+        {haven.lastScanMs != null ? ` · last check ${haven.lastScanMs} ms` : ''}
       </div>
 
       <div className="w2k-sb-right">
         <button className="w2k-btn w2k-btn-xs" onClick={() => void haven.refreshLibrary(true)}>
-          {haven.scanning ? 'Looking…' : '↻ Sync'}
+          {haven.scanning ? 'Looking…' : '↻ Look again'}
         </button>
       </div>
     </footer>
