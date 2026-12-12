@@ -224,10 +224,10 @@ export async function unlockGateViaVetKd(params: {
     if (errTag === 'InsufficientBalance' && errVal && typeof errVal === 'object') {
       const b = errVal as { required?: bigint; actual?: bigint };
       throw new Error(
-        `Insufficient token balance: need ${b.required?.toString()}, wallet has ${b.actual?.toString()}`,
+        `This wallet doesn't hold enough yet — the folder needs ${b.required?.toString()}, you have ${b.actual?.toString()}.`,
       );
     }
-    throw new Error(`Haven-AOL rejected unlock (${errTag}): ${String(errVal ?? '')}`);
+    throw new Error(`Couldn't unlock this folder (${errTag})${errVal ? `: ${String(errVal)}` : ''}`);
   }
 
   const derivationInput = await computeDerivationInputV3(
@@ -289,7 +289,7 @@ export async function decryptMediaBytes(
   gateJson?: Record<string, unknown>,
 ): Promise<Uint8Array> {
   if (ciphertext.byteLength <= 28) {
-    throw new Error('Sealed media payload is too short to decrypt.');
+    throw new Error('This locked file looks damaged.');
   }
 
   let contentKeyBytes = unlockedKey.rawKeyMaterial;

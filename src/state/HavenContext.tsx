@@ -370,7 +370,7 @@ export function HavenProvider({ children }: { children: ReactNode }) {
           method: 'eth_requestAccounts',
         })) as string[];
         if (!accounts || accounts.length === 0) {
-          throw new Error('Wallet connection cancelled in Haven OS.');
+          throw new Error('Wallet connection cancelled.');
         }
         const chainHex = (await bridgeRef.current.provider.request({
           method: 'eth_chainId',
