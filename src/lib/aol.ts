@@ -542,7 +542,7 @@ export async function fetchAndPrepareMediaUrl(
       status: 'active',
     });
 
-    let lastErr = 'All gateways failed';
+    let lastErr = 'no copy answered';
     try {
       const resolvedExtra =
         item.pieceCid && !config.synapseEnableCdn ? await resolveSynapsePieceUrls(item, config) : [];
@@ -558,7 +558,7 @@ export async function fetchAndPrepareMediaUrl(
             }
             const resp = await fetch(candidate.url, { headers });
             if (!resp.ok) {
-              lastErr = `HTTP ${resp.status} from ${new URL(candidate.url).host}`;
+              lastErr = 'the shelf did not answer';
               continue;
             }
 
@@ -602,7 +602,7 @@ export async function fetchAndPrepareMediaUrl(
             }
             return new Uint8Array(await resp.arrayBuffer());
           } catch (err) {
-            lastErr = err instanceof Error ? err.message : String(err);
+            lastErr = 'download failed';
           }
         }
         return null;
@@ -619,7 +619,7 @@ export async function fetchAndPrepareMediaUrl(
       }
 
       if (!raw) {
-        throw new Error(`Could not fetch ${item.cid || item.title} (${lastErr})`);
+        throw new Error(`Could not fetch that file (${lastErr}). Try again.`);
       }
 
       bridge?.reportTransfer({
@@ -638,7 +638,7 @@ export async function fetchAndPrepareMediaUrl(
         direction: 'download',
         label,
         status: 'error',
-        detail: err instanceof Error ? err.message : String(err),
+        detail: 'Download failed — try again',
       });
       throw err;
     }
