@@ -30,8 +30,8 @@ export function getCoverArtDataUrl(seed: string, subtitle?: string, isVideo?: bo
   const h = hashStr(seed || 'haven');
   const [c1, c2, c3] = PALETTES[h % PALETTES.length];
   const pattern = h % 4;
-  const label = (seed || 'HAVEN').slice(0, 18).replace(/[<>&"']/g, '');
-  const sub = (subtitle || (isVideo ? 'HAVEN VIDEO' : 'HAVEN AUDIO')).slice(0, 22).replace(/[<>&"']/g, '');
+  const label = (seed || 'Shared file').slice(0, 18).replace(/[<>&"']/g, '');
+  const sub = (subtitle || (isVideo ? 'VIDEO' : 'MUSIC')).slice(0, 22).replace(/[<>&"']/g, '');
 
   let motif = '';
   if (pattern === 0) {

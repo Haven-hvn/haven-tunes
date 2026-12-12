@@ -56,9 +56,9 @@ export async function parseWsz(bytes:ArrayBuffer,id:string,name:string,itemId?:s
 export function builtinSkin():WinampSkin{
   const mk=(w:number,h:number,fn:(c:CanvasRenderingContext2D)=>void)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d')!);return cv.toDataURL('image/png')};
   const panel=(c:CanvasRenderingContext2D,w:number,h:number)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#5a4a8a');g.addColorStop(.5,'#3b2f66');g.addColorStop(1,'#241a4a');c.fillStyle=g;c.fillRect(0,0,w,h);c.strokeStyle='#8f7fd0';c.strokeRect(1,1,w-2,h-2);c.fillStyle='#17102e';c.fillRect(10,22,w-20,36);c.strokeStyle='#000';c.strokeRect(10,22,w-20,36);};
-  const main=mk(275,116,c=>{panel(c,275,116);c.fillStyle='#2c2154';c.fillRect(0,0,275,14);c.fillStyle='#cfc4ff';c.font='7px monospace';c.fillText('WINAMP 2.91  (HAVEN CLASSIC)',4,10);c.fillStyle='#17102e';c.fillRect(62,68,190,12);c.strokeStyle='#000';c.strokeRect(62,68,190,12);c.beginPath();c.moveTo(8,88);c.lineTo(200,88);c.strokeStyle='#cfc4ff';c.stroke();});
+  const main=mk(275,116,c=>{panel(c,275,116);c.fillStyle='#2c2154';c.fillRect(0,0,275,14);c.fillStyle='#cfc4ff';c.font='7px monospace';c.fillText('WINAMP 2.91  (CLASSIC)',4,10);c.fillStyle='#17102e';c.fillRect(62,68,190,12);c.strokeStyle='#000';c.strokeRect(62,68,190,12);c.beginPath();c.moveTo(8,88);c.lineTo(200,88);c.strokeStyle='#cfc4ff';c.stroke();});
   const pledit=mk(275,116,c=>{panel(c,275,116);c.fillStyle='#17102e';c.fillRect(8,16,259,84);c.fillStyle='#00e000';c.font='8px monospace';c.fillText('PLAYLIST EDITOR',12,28);});
   const eq=mk(275,116,c=>{panel(c,275,116);c.fillStyle='#00e000';for(let i=0;i<18;i++)c.fillRect(14+i*14,30+((i*37)%50),8,50);});
   const numbers=mk(180,10,c=>{c.fillStyle='#000';c.fillRect(0,0,180,10);c.fillStyle='#00ff00';c.font='9px monospace';for(let d=0;d<10;d++)c.fillText(String(d),d*18+4,9);});
-  return {id:'builtin:classic',name:'Haven Classic (built-in)',source:'builtin',sprites:{'MAIN.BMP':main,'PLEDIT.BMP':pledit,'EQMAIN.BMP':eq,'NUMBERS.BMP':numbers},textColor:'#00e000',bgColor:'#17102e',scale:1};
+  return {id:'builtin:classic',name:'Classic (built-in)',source:'builtin',sprites:{'MAIN.BMP':main,'PLEDIT.BMP':pledit,'EQMAIN.BMP':eq,'NUMBERS.BMP':numbers},textColor:'#00e000',bgColor:'#17102e',scale:1};
 }

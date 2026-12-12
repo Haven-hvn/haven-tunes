@@ -28,7 +28,7 @@ export function SettingsView() {
             <option value="custom">Custom shelf address</option>
           </select>
 
-          <label htmlFor="w2k-rpc">RPC URL</label>
+          <label htmlFor="w2k-rpc">Shelf address</label>
           <input
             id="w2k-rpc"
             className="w2k-input w2k-mono"
@@ -36,7 +36,7 @@ export function SettingsView() {
             onChange={(e) => haven.updateConfig({ arkivPreset: 'custom', arkivRpcUrl: e.target.value })}
           />
 
-          <label htmlFor="w2k-key">Access Key (optional)</label>
+          <label htmlFor="w2k-key">Access key</label>
           <input
             id="w2k-key"
             className="w2k-input w2k-mono"
@@ -63,18 +63,17 @@ export function SettingsView() {
               haven.updateConfig({ filecoinChainId: Number(e.target.value) === 314 ? 314 : 314159 })
             }
           >
-            <option value={314159}>Test storage (314159)</option>
-            <option value={314}>Main storage (314)</option>
+            <option value={314159}>Test storage</option>
+            <option value={314}>Main storage</option>
           </select>
 
-          <label>FilBeam CDN</label>
           <label className="w2k-check">
             <input
               type="checkbox"
               checked={cfg.synapseEnableCdn}
               onChange={(e) => haven.updateConfig({ synapseEnableCdn: e.target.checked })}
             />
-            Faster downloads through the storage CDN
+            Faster downloads
           </label>
 
           <label htmlFor="w2k-synapse">Storage service address</label>
@@ -85,12 +84,12 @@ export function SettingsView() {
             onChange={(e) => haven.updateConfig({ synapseBaseUrl: e.target.value })}
           />
 
-          <label htmlFor="w2k-synkey">Synapse API Key</label>
+          <label htmlFor="w2k-synkey">Storage access key</label>
           <input
             id="w2k-synkey"
             className="w2k-input w2k-mono"
             type="password"
-            placeholder="Optional Filecoin Synapse API key"
+            placeholder="Optional storage access key"
             value={cfg.synapseApiKey}
             onChange={(e) => haven.updateConfig({ synapseApiKey: e.target.value })}
           />
@@ -103,7 +102,7 @@ export function SettingsView() {
             onChange={(e) => haven.updateConfig({ aolCanisterId: e.target.value })}
           />
 
-          <label htmlFor="w2k-icp">ICP Host</label>
+          <label htmlFor="w2k-icp">Helper server</label>
           <input
             id="w2k-icp"
             className="w2k-input w2k-mono"
