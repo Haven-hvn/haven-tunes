@@ -10,6 +10,8 @@ interface MenuBarProps {
   onCreatePlaylist: () => void;
   showInspector: boolean;
   onToggleInspector: () => void;
+  winampMode?: boolean;
+  onToggleWinamp?: () => void;
 }
 
 export function MenuBar({
@@ -19,6 +21,8 @@ export function MenuBar({
   onCreatePlaylist,
   showInspector,
   onToggleInspector,
+  winampMode,
+  onToggleWinamp,
 }: MenuBarProps) {
   const haven = useHaven();
   const player = usePlayer();
@@ -126,6 +130,11 @@ export function MenuBar({
             <button onClick={() => act(onToggleInspector)}>
               {showInspector ? '✓ ' : ''}Track Inspector Bar
             </button>
+            {onToggleWinamp && (
+              <button onClick={() => act(onToggleWinamp)}>
+                {winampMode ? '✓ ' : ''}Winamp Mode (.wsz skins)
+              </button>
+            )}
             <button
               onClick={() =>
                 act(() => haven.updateConfig({ showDemoTracks: !haven.config.showDemoTracks }))

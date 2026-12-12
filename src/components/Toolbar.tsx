@@ -31,6 +31,8 @@ interface ToolbarProps {
   canForward: boolean;
   onBack: () => void;
   onForward: () => void;
+  winampMode?: boolean;
+  onToggleWinamp?: () => void;
 }
 
 export function Toolbar({
@@ -42,6 +44,8 @@ export function Toolbar({
   canForward,
   onBack,
   onForward,
+  winampMode,
+  onToggleWinamp,
 }: ToolbarProps) {
   const haven = useHaven();
   const player = usePlayer();
@@ -203,6 +207,12 @@ export function Toolbar({
           />
         </div>
 
+        <button
+          className={`w2k-btn ${winampMode ? 'w2k-nav-btn' : ''}`}
+          onClick={onToggleWinamp}
+          aria-pressed={!!winampMode}
+          title="Winamp mode — classic .wsz skins"
+        >🎛️ Winamp</button>
         <button
           className={`w2k-btn w2k-wallet-btn ${haven.wallet.connected ? 'connected' : ''}`}
           onClick={() => (haven.wallet.connected ? haven.disconnect() : void haven.connect())}
