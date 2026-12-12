@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MediaItem } from '../types';
 import type { WinampSkin } from '../lib/winampSkin';
 import { usePlayer } from '../state/PlayerContext';
-import { searchWebampSkins, fetchWebampSkin, webampScreenshot, type WebampSkinHit } from '../lib/webampSkins';
+import { parseWsz } from '../lib/winampSkin';
 
 function fmt(s:number){s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
 function Sprite({url,x,y,w,h,scale,style}:{url?:string;x:number;y:number;w:number;h:number;scale:number;style?:React.CSSProperties}){
@@ -57,43 +57,38 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
       </div>
     </div>);
 }
-export function SkinPicker({open,onClose,candidates,activeId,onPick,onRefresh,loading,onPickParsed}:{open:boolean;onClose:()=>void;candidates:{item:MediaItem;label:string}[];activeId:string|null;onPick:(c:{item:MediaItem;label:string}|'builtin')=>void|Promise<void>;onRefresh:()=>void;loading:string|null;onPickParsed:(s:WinampSkin)=>void}){
-  const [museumQ,setMuseumQ]=useState(''); const [museumHits,setMuseumHits]=useState<import('../lib/webampSkins').WebampSkinHit[]>([]);
-  const [museumState,setMuseumState]=useState<'idle'|'loading'|'error'>('idle'); const [museumLoading,setMuseumLoading]=useState<string|null>(null);
-  const [showNsfw,setShowNsfw]=useState(false);
-  useEffect(()=>{ if(!open) return; let live=true; setMuseumState('loading');
-    searchWebampSkins(museumQ).then(h=>{if(live){setMuseumHits(h);setMuseumState('idle')}}).catch(()=>{if(live)setMuseumState('error')});
-    return ()=>{live=false}; },[open,museumQ]);
-  const visibleHits=museumHits.filter(h=>showNsfw||!h.nsfw);
+// Placeholder skin shipped in the repo (public/skins/). TODO: load .wsz skins
+// from Arkiv/Filecoin later — for now this single bundled file is the only entry.
+const PLACEHOLDER_SKIN = {
+  file: 'd632abee67ceb6878aa5ba3770bb7894.wsz',
+  name: '(Tenchi Muyo!) Aeka',
+  author: 'Elwen Skye',
+};
+export function SkinPicker({open,onClose,activeId,onPickParsed}:{open:boolean;onClose:()=>void;activeId:string|null;onPickParsed:(s:WinampSkin)=>void}){
+  const [loading,setLoading]=useState(false); const [error,setError]=useState<string|null>(null);
   if(!open) return null;
+  const pick = async () => {
+    setLoading(true); setError(null);
+    try {
+      const url = `${import.meta.env.BASE_URL}skins/${PLACEHOLDER_SKIN.file}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Skin file missing from repo (${res.status})`);
+      onPickParsed(await parseWsz(await res.arrayBuffer(), PLACEHOLDER_SKIN.file, PLACEHOLDER_SKIN.name));
+    } catch (e) { setError(e instanceof Error ? e.message : 'Could not load that skin.'); }
+    finally { setLoading(false); }
+  };
   return (<div className="wa-modal-back" onClick={onClose}><div className="wa-modal" role="dialog" aria-modal="true" aria-label="Choose a Winamp skin" onClick={e=>e.stopPropagation()}>
     <div className="wa-modal-head"><strong>Skin Browser — pick a .wsz</strong><button className="w2k-btn w2k-btn-xs" onClick={onClose}>✕</button></div>
-    <p className="wa-modal-sub">Skins shared to Haven show up here automatically — just pick one, no upload needed.</p>
+    <p className="wa-modal-sub">One placeholder skin for now — loading .wsz files from Arkiv/Filecoin comes later.</p>
     <div className="wa-skin-grid">
-      <button className={`wa-skin-card ${activeId==='builtin:classic'?'active':''}`} onClick={()=>void onPick('builtin')}>
-        <span className="wa-skin-preview builtin"/><strong>Haven Classic</strong><small>Built-in · works offline</small>
+      <button className={`wa-skin-card ${activeId===PLACEHOLDER_SKIN.file?'active':''}`} onClick={()=>void pick()} disabled={loading}>
+        <span className="wa-skin-preview"><span style={{fontSize:28}}>🎛️</span></span>
+        <strong>{PLACEHOLDER_SKIN.name}</strong>
+        <small>{PLACEHOLDER_SKIN.author} · bundled placeholder</small>
+        {loading&&<small>Loading skin…</small>}
       </button>
-      {candidates.map(c=>(<button key={c.item.id} className={`wa-skin-card ${activeId===c.item.id?'active':''}`} onClick={()=>void onPick(c)} disabled={!!loading}>
-        <span className="wa-skin-preview"><span style={{fontSize:28}}>🎛️</span></span><strong>{c.label}</strong>
-        <small>{c.item.artist} · {c.item.sizeBytes?`${(c.item.sizeBytes/1024).toFixed(0)} KB`:''}{c.item.encrypted?' · locked file':''}</small>
-        {loading===c.item.id&&<small>Downloading skin…</small>}
-      </button>))}
     </div>
-    {candidates.length===0&&<p className="wa-modal-sub">No .wsz skins in the shared library yet — the built-in classic skin is ready above. Share a .wsz file to this desktop and it will appear here.</p>}
-    <div className="wa-modal-head" style={{marginTop:12}}><strong>🏛️ Winamp Skin Museum</strong><label style={{fontSize:11}}><input type="checkbox" checked={showNsfw} onChange={e=>setShowNsfw(e.target.checked)}/> show NSFW</label></div>
-    <div style={{display:'flex',gap:6,margin:'6px 0'}}>
-      <input className="w2k-input" style={{flex:1}} placeholder="Search 100k skins… (e.g. Garfield, Deus Ex)" value={museumQ} onChange={e=>setMuseumQ(e.target.value)} aria-label="Search Skin Museum"/>
-      <span className="w2k-btn" aria-hidden>{museumState==='loading'?'Searching…':museumState==='error'?'⚠ search failed':`${visibleHits.length} skins`}</span>
-    </div>
-    <div className="wa-skin-grid">
-      {visibleHits.map(h=>(<button key={h.md5} className={`wa-skin-card ${activeId===`webamp:${h.md5}`?'active':''}`} disabled={!!museumLoading}
-        onClick={async()=>{setMuseumLoading(h.md5); try{onPickParsed(await fetchWebampSkin(h))}catch(e){window.alert(e instanceof Error?e.message:'Could not load that skin.')} finally{setMuseumLoading(null)}}}>
-        <img className="wa-skin-preview" src={webampScreenshot(h.md5)} alt="" loading="lazy" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.visibility='hidden'}}/>
-        <strong>{h.fileName.replace(/\.(wsz|zip)$/i,'')}</strong>
-        <small>{museumLoading===h.md5?'Downloading .wsz…':h.nsfw?'NSFW · ':''}{h.likes!=null?`♥ ${h.likes.toLocaleString()} · `:''}skins.webamp.org</small>
-      </button>))}
-    </div>
-    {museumState==='idle'&&visibleHits.length===0&&<p className="wa-modal-sub">No museum skins match “{museumQ}”.</p>}
-    <div className="wa-modal-foot"><button className="w2k-btn" onClick={onRefresh}>↻ Look again</button><button className="w2k-btn" onClick={onClose}>Cancel</button></div>
+    {error&&<p className="wa-modal-sub" role="alert">⚠ {error}</p>}
+    <div className="wa-modal-foot"><button className="w2k-btn" onClick={onClose}>Cancel</button></div>
   </div></div>);
 }

@@ -12,9 +12,7 @@ import { CoverFlowView } from './components/CoverFlowView';
 import { SettingsView } from './components/SettingsView';
 import { StatusBar } from './components/StatusBar';
 import { WinampPlayer, SkinPicker } from './components/WinampPlayer';
-import { builtinSkin, parseWsz, type WinampSkin } from './lib/winampSkin';
-import { skinCandidates } from './lib/skinCatalog';
-import { fetchAndPrepareMediaUrl } from './lib/aol';
+import { builtinSkin, type WinampSkin } from './lib/winampSkin';
 
 function formatSize(bytes?: number): string {
   if (!bytes || bytes <= 0) return '—';
@@ -39,26 +37,14 @@ function HavenTunesShell() {
   const [nav, setNav] = useState<{ back: SourceId[]; forward: SourceId[] }>({ back: [], forward: [] });
   const [winampMode, setWinampMode] = useState(() => localStorage.getItem('haven-tunes:winamp') === '1');
   const [skinPickerOpen, setSkinPickerOpen] = useState(false);
-  const [skinLoadingId, setSkinLoadingId] = useState<string | null>(null);
+  // Internal fallback only (not listed in the picker). The picker's single
+  // entry for now is the bundled placeholder .wsz; Arkiv/Filecoin skin
+  // loading will replace it later.
   const [activeSkin, setActiveSkin] = useState<WinampSkin>(() => builtinSkin());
   useEffect(() => { localStorage.setItem('haven-tunes:winamp', winampMode ? '1' : '0'); }, [winampMode]);
   const toggleWinamp = useCallback(() => {
     setWinampMode((on) => { if (!on) setSkinPickerOpen(true); return !on; });
   }, []);
-  const pickSkin = useCallback(async (pick: { item: import('./types').MediaItem; label: string } | 'builtin') => {
-    if (pick === 'builtin') { setActiveSkin(builtinSkin()); setSkinPickerOpen(false); setWinampMode(true); return; }
-    setSkinLoadingId(pick.item.id);
-    try {
-      let key = pick.item.gate ? haven.keyring[pick.item.gate.gateId] : undefined;
-      if (pick.item.encrypted && pick.item.gate && !key) key = (await haven.unlockGate(pick.item.gate.gateId, pick.item.epoch)) ?? undefined;
-      const { objectUrl } = await fetchAndPrepareMediaUrl(pick.item, haven.config, key);
-      const bytes = await (await fetch(objectUrl)).arrayBuffer();
-      setActiveSkin(await parseWsz(bytes, pick.item.id, pick.label, pick.item.id));
-      setSkinPickerOpen(false); setWinampMode(true);
-      haven.showToast(`Winamp skin "${pick.label}" loaded.`, 'ok');
-    } catch (e) { haven.showToast(e instanceof Error ? e.message : 'Could not load that skin.', 'err'); }
-    finally { setSkinLoadingId(null); }
-  }, [haven]);
 
   const selectSource = useCallback((next: SourceId) => {
     setSource((cur) => {
@@ -316,12 +302,8 @@ function HavenTunesShell() {
       <SkinPicker
         open={skinPickerOpen}
         onClose={() => setSkinPickerOpen(false)}
-        candidates={skinCandidates(haven.allItems)}
         activeId={activeSkin.id}
-        onPick={pickSkin}
         onPickParsed={(s) => { setActiveSkin(s); setSkinPickerOpen(false); setWinampMode(true); haven.showToast(`Winamp skin "${s.name}" loaded.`, 'ok'); }}
-        onRefresh={() => void haven.refreshLibrary(true)}
-        loading={skinLoadingId}
       />
       {!winampMode && <StatusBar items={visibleItems} onCreatePlaylist={handleCreatePlaylist} onGenius={handleGenius} />}
 
