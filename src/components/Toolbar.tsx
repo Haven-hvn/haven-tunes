@@ -45,6 +45,20 @@ export function Toolbar({
 }: ToolbarProps) {
   const haven = useHaven();
   const player = usePlayer();
+  const searchRef = useRef<HTMLInputElement | null>(null);
+
+  // '/' jumps to the library search (unless already typing somewhere).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || (t instanceof HTMLElement && t.isContentEditable)) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const item = player.currentItem;
   const pct = player.duration > 0 ? Math.min(100, (player.currentTime / player.duration) * 100) : 0;
 
