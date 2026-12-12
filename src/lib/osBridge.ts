@@ -199,20 +199,15 @@ const HAVEN_OS_ICON_SVG =
 
 /**
  * Verifies that a parent host origin is allowed to act as a Haven OS bridge
- * host (same-origin, localhost/127.0.0.1 dev, https://*.pinme.dev, or explicit allowlist).
+ * host. Trusted origins are exact only: same-origin, the deployed hosts
+ * https://haven-os.pinme.dev and https://haven.pinme.dev, or an explicit
+ * allowlist entry (the only way localhost dev origins are admitted).
  */
 export function isTrustedHavenOsOrigin(origin: string, extraAllowed?: readonly string[]): boolean {
   if (!origin || origin === "null") return false;
   if (typeof window !== "undefined" && origin === window.location.origin) return true;
   if (extraAllowed && extraAllowed.includes(origin)) return true;
-  try {
-    const u = new URL(origin);
-    if (u.hostname === "localhost" || u.hostname === "127.0.0.1") return true;
-    if (u.protocol === "https:" && u.hostname.endsWith(".pinme.dev")) return true;
-  } catch {
-    return false;
-  }
-  return false;
+  return origin === "https://haven-os.pinme.dev" || origin === "https://haven.pinme.dev";
 }
 
 let singletonClient: HavenOsBridgeClient | null = null;
@@ -248,6 +243,7 @@ export function registerHavenOsBridge(options?: {
   >();
   const listeners = new Map<string, Set<(...args: unknown[]) => void>>();
   const welcomeWaiters: Array<(p: HavenOsWelcomePayload) => void> = [];
+  const outboundQueue: Array<{ id: string; msg: HavenOsBridgeRequest }> = [];
 
   const emit = (event: string, data: unknown) => {
     const set = listeners.get(event);
@@ -263,9 +259,10 @@ export function registerHavenOsBridge(options?: {
 
   const rpc = (method: string, params?: unknown, timeoutMs = 45_000): Promise<unknown> => {
     const id = `hos-${Date.now().toString(36)}-${++seq}`;
-    const target = hostOrigin || "*";
     return new Promise((resolve, reject) => {
       const timer = window.setTimeout(() => {
+        const queueIndex = outboundQueue.findIndex((entry) => entry.id === id);
+        if (queueIndex >= 0) outboundQueue.splice(queueIndex, 1);
         pending.delete(id);
         reject(new Error(`Haven OS bridge timeout for ${method}`));
       }, timeoutMs);
@@ -277,8 +274,21 @@ export function registerHavenOsBridge(options?: {
         method,
         params,
       };
-      window.parent.postMessage(msg, target);
+      if (hostOrigin) {
+        window.parent.postMessage(msg, hostOrigin);
+      } else {
+        outboundQueue.push({ id, msg });
+      }
     });
+  };
+
+  const flushOutboundQueue = () => {
+    if (!hostOrigin) return;
+    while (outboundQueue.length > 0) {
+      const entry = outboundQueue.shift();
+      if (!entry) break;
+      window.parent.postMessage(entry.msg, hostOrigin);
+    }
   };
 
   const provider: BridgeEip1193Provider = {
@@ -309,6 +319,7 @@ export function registerHavenOsBridge(options?: {
       hostOrigin = ev.origin;
       connectedToHost = true;
       welcomePayload = data.payload;
+      flushOutboundQueue();
       while (welcomeWaiters.length > 0) {
         welcomeWaiters.shift()?.(data.payload);
       }
@@ -417,6 +428,16 @@ export function registerHavenOsBridge(options?: {
       return () => provider.removeListener(event, listener as (...args: unknown[]) => void);
     },
     destroy: () => {
+      while (outboundQueue.length > 0) {
+        const entry = outboundQueue.shift();
+        if (!entry) break;
+        const pendingEntry = pending.get(entry.id);
+        if (pendingEntry) {
+          clearTimeout(pendingEntry.timer);
+          pending.delete(entry.id);
+          pendingEntry.reject(new Error("Haven OS bridge destroyed"));
+        }
+      }
       window.removeEventListener("message", onMessage);
       window.removeEventListener("eip6963:requestProvider", onRequestProvider);
       singletonClient = null;
