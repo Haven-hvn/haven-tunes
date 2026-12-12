@@ -97,6 +97,7 @@ export function CoverFlowView({ items, selectedId, onSelect }: CoverFlowViewProp
         {items.length > 1 && (
           <input
             type="range"
+            aria-label="Browse covers"
             className="w2k-cf-slider"
             min={0}
             max={items.length - 1}
