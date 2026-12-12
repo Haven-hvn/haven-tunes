@@ -47,7 +47,7 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
       key: k,
       title: k,
       sub: `${list.length} item${list.length === 1 ? '' : 's'}`,
-      badge: list[0].gate ? list[0].gate.chain.toUpperCase() : 'PUBLIC',
+      badge: list[0].gate ? list[0].gate.chain.toUpperCase() : 'OPEN',
       cover:
         list[0].thumbnailUrl ||
         getCoverArtDataUrl(k, list[0].artist, list[0].kind === 'video'),
@@ -67,7 +67,7 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
             className={`w2k-subtab ${groupBy === g ? 'active' : ''}`}
             onClick={() => setGroupBy(g)}
           >
-            {g === 'all' ? 'All Items' : g === 'dao' ? 'DataDAOs / Albums' : g === 'creator' ? 'Creators' : 'Media Type'}
+            {g === 'all' ? 'All Items' : g === 'dao' ? 'Locked folders / Albums' : g === 'creator' ? 'Creators' : 'Media Type'}
           </button>
         ))}
       </div>

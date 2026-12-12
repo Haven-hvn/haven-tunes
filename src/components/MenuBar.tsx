@@ -55,15 +55,15 @@ export function MenuBar({
             <button
               onClick={() =>
                 act(() =>
-                  haven.showToast('Use The Haven Bay app on your desktop to upload & seed new files.', 'info'),
+                  haven.showToast('Use Share Files on your desktop to add a file here.', 'info'),
                 )
               }
             >
-              Upload via The Haven Bay…
+              Share a file…
             </button>
             <div className="win2k-sep" />
-            <button onClick={() => act(() => void haven.refreshLibrary(true))}>Rescan Arkiv L3 Library</button>
-            <button onClick={() => act(() => setSource('settings'))}>Preferences &amp; RPC Settings…</button>
+            <button onClick={() => act(() => void haven.refreshLibrary(true))}>Look for files again</button>
+            <button onClick={() => act(() => setSource('settings'))}>Settings…</button>
           </div>
         )}
       </div>
@@ -141,7 +141,7 @@ export function MenuBar({
               <button onClick={() => act(() => void haven.connect())}>Connect EVM Wallet…</button>
             )}
             <button onClick={() => act(haven.clearKeyring)}>
-              Lock All VetKD Gate Keys ({Object.keys(haven.keyring).length})
+              Lock unlocked folders ({Object.keys(haven.keyring).length})
             </button>
             <div className="win2k-sep" />
             <button onClick={() => act(() => setSource('community'))}>Browse Community Feed</button>
@@ -162,13 +162,13 @@ export function MenuBar({
               onClick={() =>
                 act(() =>
                   haven.showToast(
-                    'Haven Tunes 2000 — Arkiv OP L3 + Filecoin Synapse/IPFS + ICP Haven-AOL VetKD v3',
+                    'Music & Video — plays the same shared files as the rest of this desktop.',
                     'info',
                   ),
                 )
               }
             >
-              About Haven Tunes 2000
+              About
             </button>
           </div>
         )}
@@ -178,10 +178,10 @@ export function MenuBar({
         {haven.osBridgeActive && (
           <span
             className="win2k-net-pill"
-            title={`Connected to Haven OS cross-site bridge (${haven.osBridgeOrigin || 'parent'})`}
+            title="Connected to the desktop — your unlocks are shared with its other apps"
           >
             <span className="win2k-led ok" />
-            OS BRIDGE
+            DESKTOP ✓
           </span>
         )}
         <span className="win2k-net-pill" title={haven.config.arkivRpcUrl}>

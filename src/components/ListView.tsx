@@ -52,13 +52,13 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
       <div className="w2k-empty-pane">
         <p>
           {haven.scanning
-            ? 'Scanning Arkiv OP L3 for Haven media entities…'
+            ? 'Looking for shared music and video…'
             : activePlaylistId
               ? 'This playlist is empty. Select any track in All Media and use "Add to Playlist" in the inspector bar.'
-              : 'No live Arkiv media items match this view.'}
+              : 'Nothing matches here yet — shared files appear as people add them.'}
         </p>
         <button className="w2k-btn" onClick={() => void haven.refreshLibrary(true)}>
-          Rescan Arkiv L3
+          Look again
         </button>
       </div>
     );
@@ -80,12 +80,12 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
               Creator / Artist {sortKey === 'artist' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
             </th>
             <th onClick={() => toggleSort('album')}>
-              DataDAO / Album {sortKey === 'album' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              Folder / Album {sortKey === 'album' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
             </th>
             <th style={{ width: 64 }} onClick={() => toggleSort('kind')}>
               Type
             </th>
-            <th style={{ width: 128 }}>Access / Gate</th>
+            <th style={{ width: 128 }}>Access</th>
             <th style={{ width: 84 }} onClick={() => toggleSort('rating')}>
               Rating
             </th>
@@ -146,7 +146,7 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
                 <td className="w2k-col-kind">{item.kind.toUpperCase()}</td>
                 <td>
                   {!item.gate ? (
-                    <span className="w2k-gate-pill pub">Public Commons</span>
+                    <span className="w2k-gate-pill pub">🌐 Open</span>
                   ) : standing === 'member' ? (
                     <span className="w2k-gate-pill ok">
                       <UnlockIcon size={10} /> Unlocked
@@ -160,7 +160,7 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
                         if (item.gate) void haven.unlockGate(item.gate.gateId, item.epoch);
                       }}
                     >
-                      <LockIcon size={10} /> {isUnlocking ? 'Signing…' : 'Unlock VetKD'}
+                      <LockIcon size={10} /> {isUnlocking ? 'Signing…' : 'Unlock once'}
                     </button>
                   )}
                 </td>

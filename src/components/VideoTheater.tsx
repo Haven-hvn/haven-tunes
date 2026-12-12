@@ -17,7 +17,7 @@ export function VideoTheater() {
         <span>
           <strong>{isImage ? 'Image Viewer:' : 'Video Theater:'}</strong> {item.title} — {item.artist}
           {item.dripIdx != null ? ` [Drip #${item.dripIdx}]` : ''}
-          {item.encrypted ? ' [Decrypted via Haven-AOL VetKD]' : ' [Filecoin/IPFS Stream]'}
+          {item.encrypted ? ' [unlocked file]' : ''}
         </span>
         <div className="w2k-theater-actions">
           {item.cid && <code className="w2k-mono">{item.cid.slice(0, 14)}…</code>}

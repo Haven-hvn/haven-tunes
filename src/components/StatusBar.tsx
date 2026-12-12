@@ -48,7 +48,7 @@ export function StatusBar({ items, onCreatePlaylist, onGenius }: StatusBarProps)
 
       <div className="w2k-sb-center">
         {items.length} item{items.length === 1 ? '' : 's'}, {fmtTotal(items)}
-        {haven.lastScanMs != null ? ` · Arkiv ${haven.lastScanMs}ms` : ''}
+        {haven.lastScanMs != null ? ` · looked ${haven.lastScanMs}ms ago` : ''}
       </div>
 
       <div className="w2k-sb-right">

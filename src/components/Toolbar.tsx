@@ -88,8 +88,8 @@ export function Toolbar({
       <div className="w2k-lcd">
         {player.isLoading ? (
           <div className="w2k-lcd-idle">
-            <div className="w2k-lcd-title">DECRYPTING / BUFFERING…</div>
-            <div className="w2k-lcd-sub">{player.loadStatus || 'Contacting Haven-AOL VetKD & IPFS'}</div>
+            <div className="w2k-lcd-title">OPENING…</div>
+            <div className="w2k-lcd-sub">{player.loadStatus || 'Getting your file…'}</div>
           </div>
         ) : item ? (
           <>
@@ -114,7 +114,7 @@ export function Toolbar({
             </div>
             <div className="w2k-lcd-sub">
               {item.artist} — {item.album}
-              {item.demo ? ' [DEMO SYNTH]' : item.encrypted ? ' [VETKD AES-256]' : ' [FILECOIN/IPFS]'}
+              {item.demo ? ' [DEMO]' : item.encrypted ? ' [LOCKED FILE — UNLOCKED]' : ''}
             </div>
             <div className="w2k-lcd-scrub">
               <span className="w2k-lcd-time">{fmtTime(player.currentTime)}</span>
@@ -134,11 +134,11 @@ export function Toolbar({
           </>
         ) : (
           <div className="w2k-lcd-idle">
-            <div className="w2k-lcd-title">HAVEN TUNES 2000</div>
+            <div className="w2k-lcd-title">MUSIC &amp; VIDEO</div>
             <div className="w2k-lcd-sub">
               {haven.scanning
-                ? 'Scanning Arkiv OP L3…'
-                : `${haven.liveItems.length} Arkiv items · ${haven.daos.length} DataDAOs · Double-click to play`}
+                ? 'Looking for shared files…'
+                : `${haven.liveItems.length} files · ${haven.daos.length} locked folders · Double-click to play`}
             </div>
           </div>
         )}

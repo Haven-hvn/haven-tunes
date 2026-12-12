@@ -25,7 +25,7 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
         <div className="w2k-sb-section">LIBRARY</div>
         <button className={`w2k-sb-item ${source === 'all' ? 'active' : ''}`} onClick={() => onSelect('all')}>
           <MusicNoteIcon />
-          <span>All Media</span>
+          <span>Everything</span>
           <em className="w2k-sb-count">{haven.allItems.length}</em>
         </button>
         <button className={`w2k-sb-item ${source === 'music' ? 'active' : ''}`} onClick={() => onSelect('music')}>
@@ -45,7 +45,7 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
         </button>
         <button className={`w2k-sb-item ${source === 'drips' ? 'active' : ''}`} onClick={() => onSelect('drips')}>
           <FilmIcon />
-          <span>Drip Series</span>
+          <span>Series</span>
           <em className="w2k-sb-count">{dripCount}</em>
         </button>
         <button
@@ -53,13 +53,13 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
           onClick={() => onSelect('my-uploads')}
         >
           <FolderDaoIcon />
-          <span>My Uploads</span>
+          <span>Files I Shared</span>
         </button>
 
-        <div className="w2k-sb-section">SHARED DATADAOS</div>
+        <div className="w2k-sb-section">LOCKED FOLDERS</div>
         {haven.daos.length === 0 ? (
           <div className="w2k-sb-empty">
-            {haven.scanning ? 'Discovering gates…' : 'No gated DataDAOs found on RPC'}
+            {haven.scanning ? 'Looking for locked folders…' : 'No locked folders found'}
           </div>
         ) : (
           haven.daos.map((dao) => {

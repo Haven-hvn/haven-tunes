@@ -147,10 +147,7 @@ function HavenTunesShell() {
           {activeDao && (
             <div className="w2k-dao-banner">
               <div>
-                <strong>{activeDao.name}</strong> ({activeDao.symbol}) ·{' '}
-                <code className="w2k-mono">
-                  {activeDao.chain}:{activeDao.tokenAddress.slice(0, 8)}…{activeDao.tokenAddress.slice(-6)}
-                </code>
+                <strong>{activeDao.name}</strong> ({activeDao.symbol}) — needs its token to open
                 {activeDao.balanceFormatted != null && (
                   <span> · Your balance: {activeDao.balanceFormatted}</span>
                 )}
@@ -161,10 +158,10 @@ function HavenTunesShell() {
                 disabled={haven.unlockingGateId === activeDao.gateId}
               >
                 {haven.keyring[activeDao.gateId]
-                  ? `✓ Unlocked (Epoch ${haven.keyring[activeDao.gateId].epoch})`
+                  ? `✓ Unlocked`
                   : haven.unlockingGateId === activeDao.gateId
-                    ? 'Signing VetKD…'
-                    : 'Unlock DataDAO (VetKD)'}
+                    ? 'Signing…'
+                    : '🔑 Unlock this folder once'}
               </button>
             </div>
           )}
@@ -233,7 +230,7 @@ function HavenTunesShell() {
                   <>
                     <span className="w2k-inspector-sep">·</span>
                     <code className="w2k-mono" title={inspectedItem.cid}>
-                      {inspectedItem.pieceCid ? 'Piece: ' : 'CID: '}
+                      {inspectedItem.pieceCid ? 'Stored file: ' : 'File ID: '}
                       {inspectedItem.cid.slice(0, 14)}…
                     </code>
                   </>
@@ -269,10 +266,10 @@ function HavenTunesShell() {
                     className="w2k-btn w2k-btn-xs"
                     onClick={() => {
                       void navigator.clipboard?.writeText(inspectedItem.cid!);
-                      haven.showToast('Copied CID to clipboard.', 'ok');
+                      haven.showToast('Copied file ID.', 'ok');
                     }}
                   >
-                    Copy CID
+                    Copy file ID
                   </button>
                 )}
               </div>

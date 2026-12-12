@@ -8,7 +8,7 @@ export function SettingsView() {
   return (
     <div className="w2k-panel-scroll">
       <div className="w2k-groupbox">
-        <div className="w2k-group-title">Arkiv OP L3 Metadata &amp; Storage Gateways</div>
+        <div className="w2k-group-title">File shelf &amp; storage (advanced)</div>
         <div className="w2k-form-grid">
           <label>Preset</label>
           <select
@@ -24,7 +24,7 @@ export function SettingsView() {
           >
             <option value="rabdi">{ARKIV_PRESETS.rabdi.label}</option>
             <option value="localhost">{ARKIV_PRESETS.localhost.label}</option>
-            <option value="custom">Custom Arkiv RPC</option>
+            <option value="custom">Custom shelf address</option>
           </select>
 
           <label>RPC URL</label>
@@ -38,19 +38,19 @@ export function SettingsView() {
           <input
             className="w2k-input w2k-mono"
             type="password"
-            placeholder="Optional Arkiv Hub access key"
+            placeholder="Optional shelf access key"
             value={cfg.arkivAccessKey}
             onChange={(e) => haven.updateConfig({ arkivAccessKey: e.target.value })}
           />
 
-          <label>IPFS Gateway</label>
+          <label>File server (advanced)</label>
           <input
             className="w2k-input w2k-mono"
             value={cfg.ipfsGateway}
             onChange={(e) => haven.updateConfig({ ipfsGateway: e.target.value })}
           />
 
-          <label>Filecoin Network</label>
+          <label>Storage network</label>
           <select
             className="w2k-input"
             value={cfg.filecoinChainId}
@@ -58,8 +58,8 @@ export function SettingsView() {
               haven.updateConfig({ filecoinChainId: Number(e.target.value) === 314 ? 314 : 314159 })
             }
           >
-            <option value={314159}>Filecoin Calibration Testnet (314159)</option>
-            <option value={314}>Filecoin Mainnet (314)</option>
+            <option value={314159}>Test storage (314159)</option>
+            <option value={314}>Main storage (314)</option>
           </select>
 
           <label>FilBeam CDN</label>
@@ -69,10 +69,10 @@ export function SettingsView() {
               checked={cfg.synapseEnableCdn}
               onChange={(e) => haven.updateConfig({ synapseEnableCdn: e.target.checked })}
             />
-            Enable FilBeam CDN (withCDN) for owner-scoped Filecoin piece retrieval
+            Faster downloads through the storage CDN
           </label>
 
-          <label>Filecoin Synapse URL</label>
+          <label>Storage service address</label>
           <input
             className="w2k-input w2k-mono"
             value={cfg.synapseBaseUrl}
@@ -109,29 +109,29 @@ export function SettingsView() {
               checked={cfg.showDemoTracks}
               onChange={(e) => haven.updateConfig({ showDemoTracks: e.target.checked })}
             />
-            Include offline synthesized demo tracks alongside live Arkiv entities
+            Show built-in demo songs next to shared files
           </label>
         </div>
 
         <div className="w2k-actions-row">
           <button className="w2k-btn w2k-btn-primary" onClick={() => void haven.refreshLibrary(true)}>
-            Apply &amp; Rescan Arkiv
+            Save &amp; look again
           </button>
           {haven.scanError && <span className="w2k-err-text">Last error: {haven.scanError}</span>}
         </div>
       </div>
 
       <div className="w2k-groupbox">
-        <div className="w2k-group-title">Haven-AOL VetKD Keyring ({Object.keys(haven.keyring).length} active)</div>
+        <div className="w2k-group-title">Unlocked folders ({Object.keys(haven.keyring).length})</div>
         {Object.keys(haven.keyring).length === 0 ? (
-          <p className="w2k-help">No gate keys unlocked yet. Click "Unlock VetKD" on any token-gated track or DataDAO.</p>
+          <p className="w2k-help">No folders unlocked yet. Click "Unlock once" on any locked song or video.</p>
         ) : (
           <>
             <ul className="w2k-key-list">
               {Object.values(haven.keyring).map((k) => (
                 <li key={k.gateId}>
                   <code className="w2k-mono">{k.gateId}</code> — Epoch <strong>{k.epoch}</strong> (
-                  {k.vetKey ? 'VetKD IBE + AES-256-GCM ready' : 'AES-256-GCM ready'})
+                  'unlocked')
                 </li>
               ))}
             </ul>

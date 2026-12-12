@@ -414,11 +414,11 @@ export function HavenProvider({ children }: { children: ReactNode }) {
       if (keyring[gateId]) return keyring[gateId];
       const dao = daos.find((d) => d.gateId === gateId);
       if (!dao) {
-        showToast('Gate not found in DataDAO directory.', 'err');
+        showToast('This locked folder could not be found.', 'err');
         return null;
       }
       if (!wallet.connected || !wallet.address || !providerRef.current) {
-        showToast('Connect your wallet first to sign Haven-AOL GateRequestV3.', 'warn');
+        showToast('Connect your wallet first — one signature unlocks this folder everywhere.', 'warn');
         return null;
       }
       setUnlockingGateId(gateId);
@@ -477,10 +477,10 @@ export function HavenProvider({ children }: { children: ReactNode }) {
             d.gateId === gateId ? { ...d, standing: 'member', unlockedEpoch: key.epoch } : d,
           ),
         );
-        showToast(`Unlocked ${dao.symbol} DataDAO via Haven-AOL VetKD (epoch ${key.epoch}).`, 'ok');
+        showToast(`Unlocked ${dao.symbol}! Its files now open here and in every desktop app.`, 'ok');
         return key;
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'VetKD unlock failed', 'err');
+        showToast(err instanceof Error ? err.message : 'Unlock failed', 'err');
         return null;
       } finally {
         setUnlockingGateId(null);
@@ -491,7 +491,7 @@ export function HavenProvider({ children }: { children: ReactNode }) {
 
   const clearKeyring = useCallback(() => {
     setKeyring({});
-    showToast('Cleared all cached VetKD gate keys from memory.', 'info');
+    showToast('Locked all unlocked folders again.', 'info');
   }, [showToast]);
 
   const allItems = useMemo(() => {

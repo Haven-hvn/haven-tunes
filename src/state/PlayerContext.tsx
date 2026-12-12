@@ -128,13 +128,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setIsLoading(true);
       setLoadStatus(
         item.encrypted
-          ? 'Checking Haven-AOL VetKD v3 gate key…'
-          : 'Fetching from Filecoin / IPFS gateway…',
+          ? 'Checking your unlock…'
+          : 'Fetching your file…',
       );
       try {
         let unlockedKey = item.gate ? haven.keyring[item.gate.gateId] : undefined;
         if (item.encrypted && item.gate && !unlockedKey) {
-          setLoadStatus('Requesting EIP-712 GateRequestV3 signature…');
+          setLoadStatus('Asking your wallet to unlock…');
           unlockedKey = (await haven.unlockGate(item.gate.gateId, item.epoch)) ?? undefined;
           if (!unlockedKey) {
             setIsLoading(false);
