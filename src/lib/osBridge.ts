@@ -199,20 +199,15 @@ const HAVEN_OS_ICON_SVG =
 
 /**
  * Verifies that a parent host origin is allowed to act as a Haven OS bridge
- * host (same-origin, localhost/127.0.0.1 dev, https://*.pinme.dev, or explicit allowlist).
+ * host. Trusted origins are exact only: same-origin, the deployed hosts
+ * https://haven-os.pinme.dev and https://haven.pinme.dev, or an explicit
+ * allowlist entry (the only way localhost dev origins are admitted).
  */
 export function isTrustedHavenOsOrigin(origin: string, extraAllowed?: readonly string[]): boolean {
   if (!origin || origin === "null") return false;
   if (typeof window !== "undefined" && origin === window.location.origin) return true;
   if (extraAllowed && extraAllowed.includes(origin)) return true;
-  try {
-    const u = new URL(origin);
-    if (u.hostname === "localhost" || u.hostname === "127.0.0.1") return true;
-    if (u.protocol === "https:" && u.hostname.endsWith(".pinme.dev")) return true;
-  } catch {
-    return false;
-  }
-  return false;
+  return origin === "https://haven-os.pinme.dev" || origin === "https://haven.pinme.dev";
 }
 
 let singletonClient: HavenOsBridgeClient | null = null;
