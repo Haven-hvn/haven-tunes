@@ -319,6 +319,7 @@ function HavenTunesShell() {
         candidates={skinCandidates(haven.allItems)}
         activeId={activeSkin.id}
         onPick={pickSkin}
+        onPickParsed={(s) => { setActiveSkin(s); setSkinPickerOpen(false); setWinampMode(true); haven.showToast(`Winamp skin "${s.name}" loaded.`, 'ok'); }}
         onRefresh={() => void haven.refreshLibrary(true)}
         loading={skinLoadingId}
       />

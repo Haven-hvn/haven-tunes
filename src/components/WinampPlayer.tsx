@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MediaItem } from '../types';
 import type { WinampSkin } from '../lib/winampSkin';
 import { usePlayer } from '../state/PlayerContext';
+import { searchWebampSkins, fetchWebampSkin, webampScreenshot, type WebampSkinHit } from '../lib/webampSkins';
 
 function fmt(s:number){s=Math.max(0,Math.floor(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
 function Sprite({url,x,y,w,h,scale,style}:{url?:string;x:number;y:number;w:number;h:number;scale:number;style?:React.CSSProperties}){
@@ -56,7 +57,14 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
       </div>
     </div>);
 }
-export function SkinPicker({open,onClose,candidates,activeId,onPick,onRefresh,loading}:{open:boolean;onClose:()=>void;candidates:{item:MediaItem;label:string}[];activeId:string|null;onPick:(c:{item:MediaItem;label:string}|'builtin')=>void|Promise<void>;onRefresh:()=>void;loading:string|null}){
+export function SkinPicker({open,onClose,candidates,activeId,onPick,onRefresh,loading,onPickParsed}:{open:boolean;onClose:()=>void;candidates:{item:MediaItem;label:string}[];activeId:string|null;onPick:(c:{item:MediaItem;label:string}|'builtin')=>void|Promise<void>;onRefresh:()=>void;loading:string|null;onPickParsed:(s:WinampSkin)=>void}){
+  const [museumQ,setMuseumQ]=useState(''); const [museumHits,setMuseumHits]=useState<import('../lib/webampSkins').WebampSkinHit[]>([]);
+  const [museumState,setMuseumState]=useState<'idle'|'loading'|'error'>('idle'); const [museumLoading,setMuseumLoading]=useState<string|null>(null);
+  const [showNsfw,setShowNsfw]=useState(false);
+  useEffect(()=>{ if(!open) return; let live=true; setMuseumState('loading');
+    searchWebampSkins(museumQ).then(h=>{if(live){setMuseumHits(h);setMuseumState('idle')}}).catch(()=>{if(live)setMuseumState('error')});
+    return ()=>{live=false}; },[open,museumQ]);
+  const visibleHits=museumHits.filter(h=>showNsfw||!h.nsfw);
   if(!open) return null;
   return (<div className="wa-modal-back" onClick={onClose}><div className="wa-modal" role="dialog" aria-modal="true" aria-label="Choose a Winamp skin" onClick={e=>e.stopPropagation()}>
     <div className="wa-modal-head"><strong>Skin Browser — pick a .wsz</strong><button className="w2k-btn w2k-btn-xs" onClick={onClose}>✕</button></div>
@@ -72,6 +80,20 @@ export function SkinPicker({open,onClose,candidates,activeId,onPick,onRefresh,lo
       </button>))}
     </div>
     {candidates.length===0&&<p className="wa-modal-sub">No .wsz skins in the shared library yet — the built-in classic skin is ready above. Share a .wsz file to this desktop and it will appear here.</p>}
+    <div className="wa-modal-head" style={{marginTop:12}}><strong>🏛️ Winamp Skin Museum</strong><label style={{fontSize:11}}><input type="checkbox" checked={showNsfw} onChange={e=>setShowNsfw(e.target.checked)}/> show NSFW</label></div>
+    <div style={{display:'flex',gap:6,margin:'6px 0'}}>
+      <input className="w2k-input" style={{flex:1}} placeholder="Search 100k skins… (e.g. Garfield, Deus Ex)" value={museumQ} onChange={e=>setMuseumQ(e.target.value)} aria-label="Search Skin Museum"/>
+      <span className="w2k-btn" aria-hidden>{museumState==='loading'?'Searching…':museumState==='error'?'⚠ search failed':`${visibleHits.length} skins`}</span>
+    </div>
+    <div className="wa-skin-grid">
+      {visibleHits.map(h=>(<button key={h.md5} className={`wa-skin-card ${activeId===`webamp:${h.md5}`?'active':''}`} disabled={!!museumLoading}
+        onClick={async()=>{setMuseumLoading(h.md5); try{onPickParsed(await fetchWebampSkin(h))}catch(e){window.alert(e instanceof Error?e.message:'Could not load that skin.')} finally{setMuseumLoading(null)}}}>
+        <img className="wa-skin-preview" src={webampScreenshot(h.md5)} alt="" loading="lazy" onError={(e)=>{(e.currentTarget as HTMLImageElement).style.visibility='hidden'}}/>
+        <strong>{h.fileName.replace(/\.(wsz|zip)$/i,'')}</strong>
+        <small>{museumLoading===h.md5?'Downloading .wsz…':h.nsfw?'NSFW · ':''}{h.likes!=null?`♥ ${h.likes.toLocaleString()} · `:''}skins.webamp.org</small>
+      </button>))}
+    </div>
+    {museumState==='idle'&&visibleHits.length===0&&<p className="wa-modal-sub">No museum skins match “{museumQ}”.</p>}
     <div className="wa-modal-foot"><button className="w2k-btn" onClick={onRefresh}>↻ Look again</button><button className="w2k-btn" onClick={onClose}>Cancel</button></div>
   </div></div>);
 }
