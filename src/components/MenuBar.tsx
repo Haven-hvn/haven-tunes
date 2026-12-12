@@ -31,8 +31,15 @@ export function MenuBar({
         setOpenMenu(null);
       }
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
     window.addEventListener('mousedown', onDocClick);
-    return () => window.removeEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKey);
+    };
   }, []);
 
   const act = (fn: () => void) => {
@@ -44,6 +51,8 @@ export function MenuBar({
     <div className="win2k-menubar" ref={barRef}>
       <div className="win2k-menu-wrap">
         <button
+          aria-haspopup="menu"
+          aria-expanded={openMenu === 'file'}
           className={`win2k-menu-btn ${openMenu === 'file' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'file' ? null : 'file')}
         >
@@ -70,6 +79,8 @@ export function MenuBar({
 
       <div className="win2k-menu-wrap">
         <button
+          aria-haspopup="menu"
+          aria-expanded={openMenu === 'controls'}
           className={`win2k-menu-btn ${openMenu === 'controls' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'controls' ? null : 'controls')}
         >
@@ -93,6 +104,8 @@ export function MenuBar({
 
       <div className="win2k-menu-wrap">
         <button
+          aria-haspopup="menu"
+          aria-expanded={openMenu === 'view'}
           className={`win2k-menu-btn ${openMenu === 'view' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'view' ? null : 'view')}
         >
@@ -126,6 +139,8 @@ export function MenuBar({
 
       <div className="win2k-menu-wrap">
         <button
+          aria-haspopup="menu"
+          aria-expanded={openMenu === 'dao'}
           className={`win2k-menu-btn ${openMenu === 'dao' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'dao' ? null : 'dao')}
         >
@@ -151,6 +166,8 @@ export function MenuBar({
 
       <div className="win2k-menu-wrap">
         <button
+          aria-haspopup="menu"
+          aria-expanded={openMenu === 'help'}
           className={`win2k-menu-btn ${openMenu === 'help' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'help' ? null : 'help')}
         >
