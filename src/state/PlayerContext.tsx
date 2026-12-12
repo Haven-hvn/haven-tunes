@@ -339,24 +339,42 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     nextRef.current();
   }, []);
 
-  // Global Space key to toggle play/pause
+  // Media keys: Space play/pause, ←/→ seek 10s, media transport keys.
+  // Skipped while typing or when a button/key control has focus (Space would
+  // otherwise both toggle playback and activate the focused control).
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      const t = e.target;
       if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement ||
-        e.target instanceof HTMLSelectElement
+        t instanceof HTMLInputElement ||
+        t instanceof HTMLTextAreaElement ||
+        t instanceof HTMLSelectElement ||
+        t instanceof HTMLButtonElement ||
+        (t instanceof HTMLElement && t.isContentEditable)
       ) {
         return;
       }
       if (e.code === 'Space' && currentItem && !activeImageUrl) {
         e.preventDefault();
         togglePlay();
+      } else if (e.key === 'ArrowRight' && currentItem && !activeImageUrl) {
+        e.preventDefault();
+        seek(Math.min(currentTime + 10, duration || currentTime + 10));
+      } else if (e.key === 'ArrowLeft' && currentItem && !activeImageUrl) {
+        e.preventDefault();
+        seek(Math.max(currentTime - 10, 0));
+      } else if (e.key === 'MediaPlayPause' && currentItem) {
+        togglePlay();
+      } else if (e.key === 'MediaTrackNext') {
+        next();
+      } else if (e.key === 'MediaTrackPrevious') {
+        prev();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeImageUrl, currentItem, togglePlay]);
+  }, [activeImageUrl, currentItem, currentTime, duration, next, prev, seek, togglePlay]);
 
   return (
     <PlayerContext.Provider
