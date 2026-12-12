@@ -120,6 +120,7 @@ function HavenTunesShell() {
 
   return (
     <div className="w2k-app">
+      <h1 className="w2k-sr-only">Music &amp; Video</h1>
       <MenuBar
         viewMode={viewMode}
         setViewMode={setViewMode}
