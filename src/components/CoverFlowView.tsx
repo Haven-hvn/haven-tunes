@@ -62,8 +62,9 @@ export function CoverFlowView({ items, selectedId, onSelect }: CoverFlowViewProp
             return (
               <div
                 key={item.id}
+                role="button"
                 tabIndex={0}
-                aria-label={item.title}
+                aria-label={`${item.title}, ${item.artist}${item.gate ? (haven.standingFor(item) === 'member' ? ', unlocked' : ', locked') : ''}`}
                 className={`w2k-cf-item ${offset === 0 ? 'center' : ''}`}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
