@@ -530,7 +530,7 @@ export async function fetchAndPrepareMediaUrl(
   if (!raw) {
     const transferId = `ht-dl-${item.cid || item.id}`;
     const label = item.title || item.cid || 'Shared file';
-    const fromSource = item.pieceCid ? 'Filecoin Synapse (Sealed)' : 'IPFS Gateway';
+    const fromSource = item.pieceCid ? 'Shared shelf (locked file)' : 'Shared shelf';
     bridge?.reportTransfer({
       id: transferId,
       direction: 'download',
