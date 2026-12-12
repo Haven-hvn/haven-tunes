@@ -66,22 +66,22 @@ export function Toolbar({
     <header className="w2k-toolbar">
       <div className="w2k-tb-left">
         <div className="w2k-nav-group">
-          <button className="w2k-btn w2k-nav-btn" disabled={!canBack} onClick={onBack} title="Back">
+          <button className="w2k-btn w2k-nav-btn" disabled={!canBack} onClick={onBack} title="Back" aria-label="Back">
             ◀
           </button>
-          <button className="w2k-btn w2k-nav-btn" disabled={!canForward} onClick={onForward} title="Forward">
+          <button className="w2k-btn w2k-nav-btn" disabled={!canForward} onClick={onForward} title="Forward" aria-label="Forward">
             ▶
           </button>
         </div>
 
         <div className="w2k-transport">
-          <button className="w2k-round-btn" onClick={player.prev} title="Previous">
+          <button className="w2k-round-btn" onClick={player.prev} title="Previous" aria-label="Previous track">
             <PrevIcon />
           </button>
-          <button className="w2k-round-btn w2k-play-btn" onClick={player.togglePlay} title="Play / Pause">
+          <button className="w2k-round-btn w2k-play-btn" onClick={player.togglePlay} title="Play / Pause" aria-label={player.isPlaying ? "Pause" : "Play"}>
             {player.isPlaying ? <PauseIcon size={15} /> : <PlayIcon size={15} />}
           </button>
-          <button className="w2k-round-btn" onClick={player.next} title="Next">
+          <button className="w2k-round-btn" onClick={player.next} title="Next" aria-label="Next track">
             <NextIcon />
           </button>
         </div>
@@ -165,6 +165,8 @@ export function Toolbar({
           <button
             className={`w2k-seg-btn ${viewMode === 'list' ? 'active' : ''}`}
             onClick={() => setViewMode('list')}
+            aria-label="List view"
+            aria-pressed={viewMode === 'list'}
             title="List View"
           >
             <ListViewIcon />
@@ -172,6 +174,8 @@ export function Toolbar({
           <button
             className={`w2k-seg-btn ${viewMode === 'grid' ? 'active' : ''}`}
             onClick={() => setViewMode('grid')}
+            aria-label="Grid view"
+            aria-pressed={viewMode === 'grid'}
             title="Grid View"
           >
             <GridViewIcon />
@@ -179,6 +183,8 @@ export function Toolbar({
           <button
             className={`w2k-seg-btn ${viewMode === 'coverflow' ? 'active' : ''}`}
             onClick={() => setViewMode('coverflow')}
+            aria-label="Cover flow view"
+            aria-pressed={viewMode === 'coverflow'}
             title="Cover Flow"
           >
             <CoverFlowIcon />
