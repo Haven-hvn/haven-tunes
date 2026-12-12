@@ -1,4 +1,4 @@
-# haven-tunes
+# Music & Video
 
 [![Deploy to PinMe](https://github.com/Haven-hvn/haven-tunes/actions/workflows/deploy.yaml/badge.svg)](https://github.com/Haven-hvn/haven-tunes/actions/workflows/deploy.yaml)
 [![CI](https://github.com/Haven-hvn/haven-tunes/actions/workflows/ci.yml/badge.svg)](https://github.com/Haven-hvn/haven-tunes/actions/workflows/ci.yml)
