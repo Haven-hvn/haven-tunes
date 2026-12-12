@@ -281,7 +281,7 @@ function HavenTunesShell() {
       <StatusBar items={visibleItems} onCreatePlaylist={handleCreatePlaylist} onGenius={handleGenius} />
 
       {haven.toast && (
-        <div className={`w2k-toast ${haven.toast.tone || 'info'}`}>{haven.toast.text}</div>
+        <div className={`w2k-toast ${haven.toast.tone || 'info'}`} role="status">{haven.toast.text}</div>
       )}
     </div>
   );
