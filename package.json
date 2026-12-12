@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Haven Tunes 2000 — Windows 2000-era classic decentralized media player on the Haven L7 stack (Arkiv + Filecoin/IPFS + EVM Token Gates + ICP Haven-AOL VetKD).",
+  "description": "Music & Video — a classic library & player for shared songs and videos. Locked songs open once their folder is unlocked; works standalone or inside Desktop 98.",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5175",
     "build": "tsc --noEmit && vite build",
