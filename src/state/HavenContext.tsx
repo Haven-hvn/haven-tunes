@@ -111,6 +111,18 @@ const HavenContext = createContext<HavenContextValue | null>(null);
 
 let toastSeq = 0;
 
+/** Plain words first for errors shown in toasts. */
+export function plainToastError(err: unknown, fallback: string): string {
+  const raw = err instanceof Error ? err.message : fallback;
+  const lower = raw.toLowerCase();
+  if (lower.includes('user rejected') || lower.includes('user denied') || lower.includes('rejected the request')) {
+    return 'Cancelled — nothing was signed.';
+  }
+  if (lower.includes('insufficient funds')) return 'Not enough funds — add funds and try again.';
+  const first = raw.split('\n').find((l) => l.trim().length > 0) ?? raw;
+  return first.length > 120 ? `${first.slice(0, 120)}…` : first;
+}
+
 export function HavenProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<HavenConfig>(() => loadConfig());
   const [wallet, setWallet] = useState<WalletState>({
@@ -399,7 +411,7 @@ export function HavenProvider({ children }: { children: ReactNode }) {
       });
       showToast(`Connected ${res.providerName} (${res.address.slice(0, 6)}…${res.address.slice(-4)})`, 'ok');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Wallet connection failed', 'err');
+      showToast(plainToastError(err, 'Wallet connection failed'), 'err');
     }
   }, [showToast]);
 
@@ -480,7 +492,7 @@ export function HavenProvider({ children }: { children: ReactNode }) {
         showToast(`Unlocked ${dao.symbol}! Its files now open here and in every desktop app.`, 'ok');
         return key;
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Unlock failed', 'err');
+        showToast(plainToastError(err, 'Unlock failed'), 'err');
         return null;
       } finally {
         setUnlockingGateId(null);

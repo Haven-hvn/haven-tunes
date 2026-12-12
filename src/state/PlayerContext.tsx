@@ -10,7 +10,7 @@ import {
 import type { MediaItem, RepeatMode } from '../types';
 import { fetchAndPrepareMediaUrl } from '../lib/aol';
 import { RetroSynthEngine } from '../lib/synth';
-import { useHaven } from './HavenContext';
+import { plainToastError, useHaven } from './HavenContext';
 
 interface PlayerContextValue {
   currentItem: MediaItem | null;
@@ -210,7 +210,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           haven.showToast(`Downloaded "${item.title}" (${item.mimeType}).`, 'ok');
         }
       } catch (err) {
-        haven.showToast(err instanceof Error ? err.message : 'Playback failed', 'err');
+        haven.showToast(plainToastError(err, 'Playback failed'), 'err');
         setIsPlaying(false);
       } finally {
         setIsLoading(false);
