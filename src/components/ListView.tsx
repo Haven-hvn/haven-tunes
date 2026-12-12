@@ -54,7 +54,7 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
           {haven.scanning
             ? 'Looking for shared music and video…'
             : activePlaylistId
-              ? 'This playlist is empty. Select any track in All Media and use "Add to Playlist" in the inspector bar.'
+              ? 'This playlist is empty. Add songs from All Media.'
               : 'Nothing matches here yet — shared files appear as people add them.'}
         </p>
         <button className="w2k-btn" onClick={() => void haven.refreshLibrary(true)}>

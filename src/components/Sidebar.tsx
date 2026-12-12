@@ -59,7 +59,7 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
         <div className="w2k-sb-section">LOCKED FOLDERS</div>
         {haven.daos.length === 0 ? (
           <div className="w2k-sb-empty">
-            {haven.scanning ? 'Looking for locked folders…' : 'No locked folders found'}
+            {haven.scanning ? 'Looking for locked folders…' : 'No locked folders yet — unlocked ones show up here'}
           </div>
         ) : (
           haven.daos.map((dao) => {
