@@ -435,7 +435,7 @@ export function registerHavenOsBridge(options?: {
         if (pendingEntry) {
           clearTimeout(pendingEntry.timer);
           pending.delete(entry.id);
-          pendingEntry.reject(new Error("Haven OS bridge destroyed"));
+          pendingEntry.reject(new Error("Desktop bridge closed"));
         }
       }
       window.removeEventListener("message", onMessage);
