@@ -28,6 +28,18 @@ function formatSize(bytes?: number): string {
   return `${v < 10 && i > 0 ? v.toFixed(1) : Math.round(v)} ${units[i]}`;
 }
 
+/** Plain kind word for the inspector line, from the file's type. */
+function plainKind(item: { mimeType?: string; grp?: string }): string {
+  const mime = item.mimeType || '';
+  if (mime.startsWith('video/')) return 'Video';
+  if (mime.startsWith('audio/')) return 'Song';
+  if (mime.startsWith('image/')) return 'Picture';
+  const grp = item.grp || '';
+  if (grp.includes('board')) return 'Post';
+  if (grp.includes('dance') || grp.includes('game')) return 'Dance pack';
+  return 'File';
+}
+
 function HavenTunesShell() {
   const haven = useHaven();
   const player = usePlayer();
@@ -251,9 +263,7 @@ function HavenTunesShell() {
               <div className="w2k-inspector-meta">
                 <strong>{inspectedItem.title}</strong>
                 <span className="w2k-inspector-sep">·</span>
-                <code className="w2k-mono">{inspectedItem.grp}</code>
-                <span className="w2k-inspector-sep">·</span>
-                <span>{inspectedItem.mimeType}</span>
+                <span>{plainKind(inspectedItem)}</span>
                 {inspectedItem.sizeBytes ? (
                   <>
                     <span className="w2k-inspector-sep">·</span>
