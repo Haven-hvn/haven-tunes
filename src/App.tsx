@@ -48,6 +48,8 @@ function HavenTunesShell() {
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showInspector, setShowInspector] = useState(true);
+  const [renamingPlaylist, setRenamingPlaylist] = useState(false);
+  const [playlistDraft, setPlaylistDraft] = useState('');
   const [nav, setNav] = useState<{ back: SourceId[]; forward: SourceId[] }>({ back: [], forward: [] });
   const [winampMode, setWinampMode] = useState(() => localStorage.getItem('haven-tunes:winamp') === '1');
   const [skinPickerOpen, setSkinPickerOpen] = useState(false);
@@ -151,6 +153,10 @@ function HavenTunesShell() {
     ? haven.playlists.find((p) => p.id === source) ?? null
     : null;
 
+  useEffect(() => {
+    setRenamingPlaylist(false);
+  }, [activePlaylist?.id]);
+
   const inspectedItem = useMemo(
     () => haven.allItems.find((i) => i.id === selectedId) ?? player.currentItem ?? null,
     [haven.allItems, player.currentItem, selectedId],
@@ -213,21 +219,58 @@ function HavenTunesShell() {
           )}
 
           {activePlaylist && (
-            <div className="w2k-dao-banner">
+            <div className="w2k-dao-banner" key={activePlaylist.id}>
               <div>
-                <strong>♫ {activePlaylist.name}</strong> · {activePlaylist.trackIds.length} item
-                {activePlaylist.trackIds.length === 1 ? '' : 's'}
+                {renamingPlaylist && activePlaylist ? (
+                  <>
+                    <input
+                      className="w2k-input"
+                      aria-label="Playlist name"
+                      value={playlistDraft}
+                      autoFocus
+                      onChange={(e) => setPlaylistDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          const n = playlistDraft.trim();
+                          if (n) haven.renamePlaylist(activePlaylist.id, n);
+                          setRenamingPlaylist(false);
+                        }
+                        if (e.key === 'Escape') setRenamingPlaylist(false);
+                      }}
+                    />{' '}
+                    <button
+                      className="w2k-btn w2k-btn-xs"
+                      onClick={() => {
+                        const n = playlistDraft.trim();
+                        if (n) haven.renamePlaylist(activePlaylist.id, n);
+                        setRenamingPlaylist(false);
+                      }}
+                    >
+                      Save
+                    </button>{' '}
+                    <button className="w2k-btn w2k-btn-xs" onClick={() => setRenamingPlaylist(false)}>
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <strong>♫ {activePlaylist.name}</strong> · {activePlaylist.trackIds.length} item
+                    {activePlaylist.trackIds.length === 1 ? '' : 's'}
+                  </>
+                )}
               </div>
               <div style={{ display: 'flex', gap: 6 }}>
-                <button
-                  className="w2k-btn w2k-btn-xs"
-                  onClick={() => {
-                    const nextName = window.prompt('Rename playlist:', activePlaylist.name);
-                    if (nextName) haven.renamePlaylist(activePlaylist.id, nextName);
-                  }}
-                >
-                  Rename
-                </button>
+                {!renamingPlaylist && (
+                  <button
+                    className="w2k-btn w2k-btn-xs"
+                    onClick={() => {
+                      setPlaylistDraft(activePlaylist.name);
+                      setRenamingPlaylist(true);
+                    }}
+                  >
+                    Rename
+                  </button>
+                )}
                 <button
                   className="w2k-btn w2k-btn-xs"
                   onClick={() => {
