@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { ViewMode } from '../types';
 import { useHaven } from '../state/HavenContext';
 import { usePlayer } from '../state/PlayerContext';
@@ -171,9 +172,10 @@ export function Toolbar({
 
         <div className="w2k-search-wrap">
           <input
+            ref={searchRef}
             type="search"
             className="w2k-search"
-            placeholder="Search library…"
+            placeholder="Search library…  ( / )"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
