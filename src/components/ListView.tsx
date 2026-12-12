@@ -135,7 +135,7 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
                   <span>{item.title}</span>
                   {item.demo && <span className="w2k-chip demo">DEMO</span>}
                   {item.dripIdx != null && (
-                    <span className="w2k-chip" title="Drip Series Part">
+                    <span className="w2k-chip" title="Series part">
                       Part #{item.dripIdx}
                     </span>
                   )}
