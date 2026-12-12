@@ -1137,3 +1137,8 @@ tr.selected .w2k-star.on {
 @media (prefers-reduced-motion: reduce) {
   .w2k-eq.playing span { animation: none !important; }
 }
+
+button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -3px;
+}
