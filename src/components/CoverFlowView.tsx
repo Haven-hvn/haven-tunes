@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { MediaItem } from '../types';
 import { getCoverArtDataUrl } from '../lib/coverArt';
 import { usePlayer } from '../state/PlayerContext';
+import { useHaven } from '../state/HavenContext';
 import { ListView } from './ListView';
 
 interface CoverFlowViewProps {
@@ -12,6 +13,7 @@ interface CoverFlowViewProps {
 
 export function CoverFlowView({ items, selectedId, onSelect }: CoverFlowViewProps) {
   const player = usePlayer();
+  const haven = useHaven();
   const [activeIdx, setActiveIdx] = useState(0);
 
   const safeIdx = Math.min(activeIdx, Math.max(0, items.length - 1));
@@ -27,6 +29,21 @@ export function CoverFlowView({ items, selectedId, onSelect }: CoverFlowViewProp
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [focused, items, player]);
+
+  if (items.length === 0) {
+    return (
+      <div className="w2k-empty-pane">
+        <p>
+          {haven.scanning
+            ? 'Looking for shared music and video…'
+            : 'Nothing here yet — shared files appear as people add them.'}
+        </p>
+        <button className="w2k-btn" onClick={() => void haven.refreshLibrary(true)}>
+          Look again
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="w2k-cf-shell">
