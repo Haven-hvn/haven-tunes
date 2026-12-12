@@ -130,13 +130,13 @@ export function SettingsView() {
             <ul className="w2k-key-list">
               {Object.values(haven.keyring).map((k) => (
                 <li key={k.gateId}>
-                  <code className="w2k-mono">{k.gateId}</code> — Epoch <strong>{k.epoch}</strong> (
-                  'unlocked')
+                  <strong>{haven.daos.find((d) => d.gateId === k.gateId)?.name ?? k.gateId}</strong> —
+                  unlocked
                 </li>
               ))}
             </ul>
             <button className="w2k-btn" onClick={haven.clearKeyring}>
-              Lock &amp; Zeroize All Keys
+              Lock all unlocked folders
             </button>
           </>
         )}
