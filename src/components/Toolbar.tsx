@@ -190,6 +190,7 @@ export function Toolbar({
             type="search"
             className="w2k-search"
             placeholder="Search library…  ( / )"
+            aria-label="Search library"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
