@@ -59,7 +59,17 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
         </p>
         <button className="w2k-btn" onClick={() => void haven.refreshLibrary(true)}>
           Look again
-        </button>
+        </button>{' '}
+        {!haven.scanning && !activePlaylistId && (
+          <button
+            className="w2k-btn"
+            onClick={() =>
+              haven.showToast('Open Share Files on your desktop to add a song or video here.', 'info')
+            }
+          >
+            How do I add files?
+          </button>
+        )}
       </div>
     );
   }

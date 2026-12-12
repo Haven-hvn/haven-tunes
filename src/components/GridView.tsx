@@ -72,6 +72,18 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
         ))}
       </div>
 
+      {cards.length === 0 && (
+        <div className="w2k-empty-pane">
+          <p>
+            {haven.scanning
+              ? 'Looking for shared music and video…'
+              : 'Nothing here yet — shared files appear as people add them.'}
+          </p>
+          <button className="w2k-btn" onClick={() => void haven.refreshLibrary(true)}>
+            Look again
+          </button>
+        </div>
+      )}
       <div className="w2k-grid">
         {cards.map((c) => {
           const standing = haven.standingFor(c.lead);
