@@ -23,33 +23,33 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
     <aside className="w2k-sidebar">
       <div className="w2k-sidebar-scroll">
         <div className="w2k-sb-section">LIBRARY</div>
-        <button className={`w2k-sb-item ${source === 'all' ? 'active' : ''}`} onClick={() => onSelect('all')}>
+        <button className={`w2k-sb-item ${source === 'all' ? 'active' : ''}`} aria-current={source === 'all' ? 'true' : undefined} onClick={() => onSelect('all')}>
           <MusicNoteIcon />
           <span>Everything</span>
           <em className="w2k-sb-count">{haven.allItems.length}</em>
         </button>
-        <button className={`w2k-sb-item ${source === 'music' ? 'active' : ''}`} onClick={() => onSelect('music')}>
+        <button className={`w2k-sb-item ${source === 'music' ? 'active' : ''}`} aria-current={source === 'music' ? 'true' : undefined} onClick={() => onSelect('music')}>
           <MusicNoteIcon />
           <span>Music</span>
           <em className="w2k-sb-count">{musicCount}</em>
         </button>
-        <button className={`w2k-sb-item ${source === 'videos' ? 'active' : ''}`} onClick={() => onSelect('videos')}>
+        <button className={`w2k-sb-item ${source === 'videos' ? 'active' : ''}`} aria-current={source === 'videos' ? 'true' : undefined} onClick={() => onSelect('videos')}>
           <FilmIcon />
           <span>Videos</span>
           <em className="w2k-sb-count">{videoCount}</em>
         </button>
-        <button className={`w2k-sb-item ${source === 'images' ? 'active' : ''}`} onClick={() => onSelect('images')}>
+        <button className={`w2k-sb-item ${source === 'images' ? 'active' : ''}`} aria-current={source === 'images' ? 'true' : undefined} onClick={() => onSelect('images')}>
           <span>🖼</span>
           <span>Images</span>
           <em className="w2k-sb-count">{imageCount}</em>
         </button>
-        <button className={`w2k-sb-item ${source === 'drips' ? 'active' : ''}`} onClick={() => onSelect('drips')}>
+        <button className={`w2k-sb-item ${source === 'drips' ? 'active' : ''}`} aria-current={source === 'drips' ? 'true' : undefined} onClick={() => onSelect('drips')}>
           <FilmIcon />
           <span>Series</span>
           <em className="w2k-sb-count">{dripCount}</em>
         </button>
         <button
-          className={`w2k-sb-item ${source === 'my-uploads' ? 'active' : ''}`}
+          className={`w2k-sb-item ${source === 'my-uploads' ? 'active' : ''}`} aria-current={source === 'my-uploads' ? 'true' : undefined}
           onClick={() => onSelect('my-uploads')}
         >
           <FolderDaoIcon />
@@ -68,7 +68,7 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
             return (
               <button
                 key={dao.gateId}
-                className={`w2k-sb-item ${source === id ? 'active' : ''}`}
+                className={`w2k-sb-item ${source === id ? 'active' : ''}`} aria-current={source === id ? 'true' : undefined}
                 onClick={() => onSelect(id)}
                 title={`${dao.name} (${dao.chain}:${dao.tokenAddress})`}
               >
@@ -86,14 +86,14 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
 
         <div className="w2k-sb-section">HAVEN NETWORK</div>
         <button
-          className={`w2k-sb-item ${source === 'community' ? 'active' : ''}`}
+          className={`w2k-sb-item ${source === 'community' ? 'active' : ''}`} aria-current={source === 'community' ? 'true' : undefined}
           onClick={() => onSelect('community')}
         >
           <span>◎</span>
           <span>Community Feed</span>
         </button>
         <button
-          className={`w2k-sb-item ${source === 'settings' ? 'active' : ''}`}
+          className={`w2k-sb-item ${source === 'settings' ? 'active' : ''}`} aria-current={source === 'settings' ? 'true' : undefined}
           onClick={() => onSelect('settings')}
         >
           <span>⚙</span>
@@ -102,35 +102,35 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
 
         <div className="w2k-sb-section">PLAYLISTS</div>
         <button
-          className={`w2k-sb-item ${source === 'genius' ? 'active' : ''}`}
+          className={`w2k-sb-item ${source === 'genius' ? 'active' : ''}`} aria-current={source === 'genius' ? 'true' : undefined}
           onClick={() => onSelect('genius')}
         >
           <GeniusIcon />
           <span>Genius Mix</span>
         </button>
         <button
-          className={`w2k-sb-item ${source === 'smart-unlocked' ? 'active' : ''}`}
+          className={`w2k-sb-item ${source === 'smart-unlocked' ? 'active' : ''}`} aria-current={source === 'smart-unlocked' ? 'true' : undefined}
           onClick={() => onSelect('smart-unlocked')}
         >
           <span>✦</span>
           <span>Unlocked &amp; Public</span>
         </button>
         <button
-          className={`w2k-sb-item ${source === 'smart-attested' ? 'active' : ''}`}
+          className={`w2k-sb-item ${source === 'smart-attested' ? 'active' : ''}`} aria-current={source === 'smart-attested' ? 'true' : undefined}
           onClick={() => onSelect('smart-attested')}
         >
           <span>✓</span>
           <span>Holder Attested</span>
         </button>
         <button
-          className={`w2k-sb-item ${source === 'smart-recent' ? 'active' : ''}`}
+          className={`w2k-sb-item ${source === 'smart-recent' ? 'active' : ''}`} aria-current={source === 'smart-recent' ? 'true' : undefined}
           onClick={() => onSelect('smart-recent')}
         >
           <span>◷</span>
           <span>Recently Added</span>
         </button>
         <button
-          className={`w2k-sb-item ${source === 'smart-top' ? 'active' : ''}`}
+          className={`w2k-sb-item ${source === 'smart-top' ? 'active' : ''}`} aria-current={source === 'smart-top' ? 'true' : undefined}
           onClick={() => onSelect('smart-top')}
         >
           <span>★</span>
@@ -140,7 +140,7 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
         {haven.playlists.map((pl) => (
           <button
             key={pl.id}
-            className={`w2k-sb-item ${source === pl.id ? 'active' : ''}`}
+            className={`w2k-sb-item ${source === pl.id ? 'active' : ''}`} aria-current={source === pl.id ? 'true' : undefined}
             onClick={() => onSelect(pl.id as SourceId)}
           >
             <span>♫</span>
