@@ -10,8 +10,9 @@ export function SettingsView() {
       <div className="w2k-groupbox">
         <div className="w2k-group-title">File shelf &amp; storage (advanced)</div>
         <div className="w2k-form-grid">
-          <label>Preset</label>
+          <label htmlFor="w2k-preset">Preset</label>
           <select
+            id="w2k-preset"
             className="w2k-input"
             value={cfg.arkivPreset}
             onChange={(e) => {
@@ -27,15 +28,17 @@ export function SettingsView() {
             <option value="custom">Custom shelf address</option>
           </select>
 
-          <label>RPC URL</label>
+          <label htmlFor="w2k-rpc">RPC URL</label>
           <input
+            id="w2k-rpc"
             className="w2k-input w2k-mono"
             value={cfg.arkivRpcUrl}
             onChange={(e) => haven.updateConfig({ arkivPreset: 'custom', arkivRpcUrl: e.target.value })}
           />
 
-          <label>Access Key (optional)</label>
+          <label htmlFor="w2k-key">Access Key (optional)</label>
           <input
+            id="w2k-key"
             className="w2k-input w2k-mono"
             type="password"
             placeholder="Optional shelf access key"
@@ -43,15 +46,17 @@ export function SettingsView() {
             onChange={(e) => haven.updateConfig({ arkivAccessKey: e.target.value })}
           />
 
-          <label>File server (advanced)</label>
+          <label htmlFor="w2k-gateway">File server (advanced)</label>
           <input
+            id="w2k-gateway"
             className="w2k-input w2k-mono"
             value={cfg.ipfsGateway}
             onChange={(e) => haven.updateConfig({ ipfsGateway: e.target.value })}
           />
 
-          <label>Storage network</label>
+          <label htmlFor="w2k-net">Storage network</label>
           <select
+            id="w2k-net"
             className="w2k-input"
             value={cfg.filecoinChainId}
             onChange={(e) =>
@@ -72,15 +77,17 @@ export function SettingsView() {
             Faster downloads through the storage CDN
           </label>
 
-          <label>Storage service address</label>
+          <label htmlFor="w2k-synapse">Storage service address</label>
           <input
+            id="w2k-synapse"
             className="w2k-input w2k-mono"
             value={cfg.synapseBaseUrl}
             onChange={(e) => haven.updateConfig({ synapseBaseUrl: e.target.value })}
           />
 
-          <label>Synapse API Key</label>
+          <label htmlFor="w2k-synkey">Synapse API Key</label>
           <input
+            id="w2k-synkey"
             className="w2k-input w2k-mono"
             type="password"
             placeholder="Optional Filecoin Synapse API key"
@@ -88,15 +95,17 @@ export function SettingsView() {
             onChange={(e) => haven.updateConfig({ synapseApiKey: e.target.value })}
           />
 
-          <label>Unlock helper address</label>
+          <label htmlFor="w2k-canister">Unlock helper address</label>
           <input
+            id="w2k-canister"
             className="w2k-input w2k-mono"
             value={cfg.aolCanisterId}
             onChange={(e) => haven.updateConfig({ aolCanisterId: e.target.value })}
           />
 
-          <label>ICP Host</label>
+          <label htmlFor="w2k-icp">ICP Host</label>
           <input
+            id="w2k-icp"
             className="w2k-input w2k-mono"
             value={cfg.icpHost}
             onChange={(e) => haven.updateConfig({ icpHost: e.target.value })}
