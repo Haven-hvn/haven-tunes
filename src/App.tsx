@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SourceId, ViewMode } from './types';
 import { HavenProvider, useHaven } from './state/HavenContext';
 import { PlayerProvider, usePlayer } from './state/PlayerContext';
@@ -50,6 +50,11 @@ function HavenTunesShell() {
   const [showInspector, setShowInspector] = useState(true);
   const [renamingPlaylist, setRenamingPlaylist] = useState(false);
   const [playlistDraft, setPlaylistDraft] = useState('');
+  const renameBtnRef = useRef<HTMLButtonElement>(null);
+  const closeRename = () => {
+    setRenamingPlaylist(false);
+    requestAnimationFrame(() => renameBtnRef.current?.focus());
+  };
   const [nav, setNav] = useState<{ back: SourceId[]; forward: SourceId[] }>({ back: [], forward: [] });
   const [winampMode, setWinampMode] = useState(() => localStorage.getItem('haven-tunes:winamp') === '1');
   const [skinPickerOpen, setSkinPickerOpen] = useState(false);
@@ -234,9 +239,9 @@ function HavenTunesShell() {
                         if (e.key === 'Enter') {
                           const n = playlistDraft.trim();
                           if (n) haven.renamePlaylist(activePlaylist.id, n);
-                          setRenamingPlaylist(false);
+                          closeRename();
                         }
-                        if (e.key === 'Escape') setRenamingPlaylist(false);
+                        if (e.key === 'Escape') closeRename();
                       }}
                     />{' '}
                     <button
@@ -244,12 +249,12 @@ function HavenTunesShell() {
                       onClick={() => {
                         const n = playlistDraft.trim();
                         if (n) haven.renamePlaylist(activePlaylist.id, n);
-                        setRenamingPlaylist(false);
+                        closeRename();
                       }}
                     >
                       Save
                     </button>{' '}
-                    <button className="w2k-btn w2k-btn-xs" onClick={() => setRenamingPlaylist(false)}>
+                    <button className="w2k-btn w2k-btn-xs" onClick={closeRename}>
                       Cancel
                     </button>
                   </>
@@ -263,6 +268,7 @@ function HavenTunesShell() {
               <div style={{ display: 'flex', gap: 6 }}>
                 {!renamingPlaylist && (
                   <button
+                    ref={renameBtnRef}
                     className="w2k-btn w2k-btn-xs"
                     onClick={() => {
                       setPlaylistDraft(activePlaylist.name);
