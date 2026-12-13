@@ -50,19 +50,35 @@ function loadPlaylists(): Playlist[] {
   try {
     const raw = localStorage.getItem(PLAYLISTS_KEY);
     if (!raw) return [];
-    return JSON.parse(raw) as Playlist[];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    // Shape-guard: valid JSON of the wrong shape must not crash the
+    // library (downstream .find/.map assume Playlist objects).
+    return parsed.filter(
+      (p): p is Playlist =>
+        !!p &&
+        typeof p === 'object' &&
+        typeof (p as Playlist).id === 'string' &&
+        Array.isArray((p as Playlist).trackIds),
+    );
   } catch {
     return [];
   }
 }
 
 function loadLocalMeta(): LocalMeta {
+  const empty: LocalMeta = { ratings: {}, plays: {} };
   try {
     const raw = localStorage.getItem(META_KEY);
-    if (!raw) return { ratings: {}, plays: {} };
-    return JSON.parse(raw) as LocalMeta;
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as Partial<LocalMeta> | null;
+    if (!parsed || typeof parsed !== 'object') return empty;
+    return {
+      ratings: parsed.ratings && typeof parsed.ratings === 'object' ? parsed.ratings : {},
+      plays: parsed.plays && typeof parsed.plays === 'object' ? parsed.plays : {},
+    };
   } catch {
-    return { ratings: {}, plays: {} };
+    return empty;
   }
 }
 
