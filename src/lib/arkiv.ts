@@ -606,6 +606,7 @@ export async function fetchHavenMediaLibrary(config: HavenConfig): Promise<Arkiv
     const blockPromise = client.getBlockNumber().catch(() => null);
     const items: MediaItem[] = [];
     const seen = new Set<string>();
+    const seenRawKeys = new Set<string>();
     const pageSize = 100;
     // Aligned with the desktop/bay shelf scans (500): the old 200 cap made
     // the standalone fallback silently miss every record past the first
@@ -633,14 +634,24 @@ export async function fetchHavenMediaLibrary(config: HavenConfig): Promise<Arkiv
       const entities = ((page as unknown as { entities?: Record<string, unknown>[] }).entities ??
         (Array.isArray(page) ? page : [])) as Record<string, unknown>[];
 
+      let added = 0;
       for (const ent of entities) {
+        // Zero progress safeguard by RAW key (parsed items may legitimately
+        // be filtered out for a whole page): a gateway ignoring offset
+        // replays the same page forever, which must not loop.
+        const rawKey = String(ent.$key || ent.key || '');
+        if (rawKey) {
+          if (seenRawKeys.has(rawKey)) continue;
+          seenRawKeys.add(rawKey);
+          added++;
+        }
         const parsed = parseArkivEntityToMedia(ent, config);
         if (parsed && !seen.has(parsed.id)) {
           seen.add(parsed.id);
           items.push(parsed);
         }
       }
-      if (entities.length < pageSize) break;
+      if (entities.length < pageSize || added === 0) break;
       offset += entities.length;
     }
 
