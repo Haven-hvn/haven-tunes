@@ -336,13 +336,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return;
       }
       const idx = queue.findIndex((x) => x.id === currentItem.id);
-      const nextIdx = shuffle
+      let nextIdx = shuffle
         ? Math.floor(Math.random() * queue.length)
         : idx + 1 < queue.length
           ? idx + 1
           : repeat === 'all'
             ? 0
             : -1;
+      // Shuffle must not immediately repeat the current track.
+      if (shuffle && queue.length > 1 && nextIdx === idx) nextIdx = (idx + 1) % queue.length;
       if (nextIdx >= 0 && queue[nextIdx]) {
         void playItem(queue[nextIdx], queue);
       }
