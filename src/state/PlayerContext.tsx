@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { MediaItem, RepeatMode } from '../types';
-import { fetchAndPrepareMediaUrl } from '../lib/aol';
+import { closeFeeStreamSession, fetchAndPrepareMediaUrl } from '../lib/aol';
 import { RetroSynthEngine } from '../lib/synth';
 import { plainToastError, useHaven } from './HavenContext';
 
@@ -82,7 +82,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audio.pause();
       synthRef.current?.stop();
       if (synthTimerRef.current) clearInterval(synthTimerRef.current);
-      for (const u of blobUrlCache.current.values()) URL.revokeObjectURL(u);
+      for (const u of blobUrlCache.current.values()) {
+        closeFeeStreamSession(u);
+        URL.revokeObjectURL(u);
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -181,7 +184,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             for (const key of blobUrlCache.current.keys()) {
               if (key === item.id) continue;
               const stale = blobUrlCache.current.get(key);
-              if (stale) URL.revokeObjectURL(stale);
+              if (stale) {
+                closeFeeStreamSession(stale);
+                URL.revokeObjectURL(stale);
+              }
               blobUrlCache.current.delete(key);
               sniffedMimeCache.current.delete(key);
               evicted = true;
