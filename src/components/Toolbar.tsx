@@ -208,6 +208,7 @@ export function Toolbar({
         </div>
 
         <button
+          id="winamp-mode-toggle"
           className={`w2k-btn ${winampMode ? 'w2k-nav-btn' : ''}`}
           onClick={onToggleWinamp}
           aria-pressed={!!winampMode}
@@ -216,7 +217,7 @@ export function Toolbar({
         <button
           className={`w2k-btn w2k-wallet-btn ${haven.wallet.connected ? 'connected' : ''}`}
           onClick={() => (haven.wallet.connected ? haven.disconnect() : void haven.connect())}
-          title={haven.wallet.connected ? 'Click to disconnect wallet' : 'Connect EVM Wallet'}
+          title={haven.wallet.connected ? 'Click to disconnect wallet' : 'Connect wallet'}
         >
           {haven.wallet.connected
             ? `${haven.wallet.address!.slice(0, 6)}…${haven.wallet.address!.slice(-4)}`

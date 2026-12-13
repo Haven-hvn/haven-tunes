@@ -51,7 +51,7 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
           <button className="w2k-btn" onClick={onChangeSkin}>🎨 Change skin…</button>
           <button className="w2k-btn" onClick={p.cycleRepeat} aria-pressed={p.repeat!=='off'}>Repeat: {p.repeat.toUpperCase()}</button>
           <button className="w2k-btn" onClick={p.toggleShuffle} aria-pressed={p.shuffle}>{p.shuffle?'✓ ':''}Shuffle</button>
-          <button className="w2k-btn" onClick={onExit}>Exit Winamp mode</button>
+          <button className="w2k-btn" onClick={() => { onExit(); requestAnimationFrame(() => document.getElementById('winamp-mode-toggle')?.focus()); }}>Exit Winamp mode</button>
           <span style={{alignSelf:'center',fontSize:11}}>{skin.name}</span>
         </div>
       </div>
