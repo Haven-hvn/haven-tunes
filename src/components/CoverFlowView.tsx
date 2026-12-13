@@ -89,9 +89,9 @@ export function CoverFlowView({ items, selectedId, onSelect }: CoverFlowViewProp
                   }
                 }}
               >
-                <img src={cover} alt={item.title} />
+                <img src={cover} alt={item.title} loading="lazy" decoding="async" />
                 <div className="w2k-cf-reflection">
-                  <img src={cover} alt="" aria-hidden />
+                  <img src={cover} alt="" aria-hidden loading="lazy" decoding="async" />
                 </div>
               </div>
             );

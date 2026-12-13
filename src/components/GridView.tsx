@@ -106,7 +106,7 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
               }}
             >
               <div className="w2k-jewel">
-                <img src={c.cover} alt="" />
+                <img src={c.cover} alt="" loading="lazy" decoding="async" />
                 <span className="w2k-jewel-badge">
                   {c.lead.gate ? (
                     standing === 'member' ? (
