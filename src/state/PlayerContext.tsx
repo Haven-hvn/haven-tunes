@@ -54,9 +54,53 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [loadStatus, setLoadStatus] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolumeState] = useState(0.75);
-  const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState<RepeatMode>('off');
+  // Playback preferences persist across reloads (volume/shuffle/repeat are
+  // set-once preferences, unlike the queue which resets with the session).
+  const [volume, setVolumeState] = useState(() => {
+    try {
+      const raw = localStorage.getItem('haven-tunes:volume');
+      const v = raw === null ? NaN : Number(raw);
+      return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.75;
+    } catch {
+      return 0.75;
+    }
+  });
+  const [shuffle, setShuffle] = useState(() => {
+    try {
+      return localStorage.getItem('haven-tunes:shuffle') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [repeat, setRepeat] = useState<RepeatMode>(() => {
+    try {
+      const saved = localStorage.getItem('haven-tunes:repeat');
+      return saved === 'all' || saved === 'one' ? saved : 'off';
+    } catch {
+      return 'off';
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('haven-tunes:volume', String(volume));
+    } catch {
+      // ignore unavailable storage
+    }
+  }, [volume]);
+  useEffect(() => {
+    try {
+      localStorage.setItem('haven-tunes:shuffle', shuffle ? '1' : '0');
+    } catch {
+      // ignore unavailable storage
+    }
+  }, [shuffle]);
+  useEffect(() => {
+    try {
+      localStorage.setItem('haven-tunes:repeat', repeat);
+    } catch {
+      // ignore unavailable storage
+    }
+  }, [repeat]);
   const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
   const [activeImageUrl, setActiveImageUrl] = useState<string | null>(null);
   const [activeMediaUrl, setActiveMediaUrl] = useState<string | null>(null);
