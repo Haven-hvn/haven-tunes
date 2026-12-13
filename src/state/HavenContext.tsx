@@ -431,9 +431,20 @@ export function HavenProvider({ children }: { children: ReactNode }) {
     showToast('Wallet disconnected.', 'info');
   }, [showToast]);
 
+  const unlockInFlightRef = useRef<Map<string, Promise<UnlockedGateKey | null>>>(new Map());
+
   const unlockGate = useCallback(
     async (gateId: string, epoch?: number): Promise<UnlockedGateKey | null> => {
-      if (keyring[gateId]) return keyring[gateId];
+      // Epoch-aware cache: a key unlocked for a previous 30-day epoch cannot
+      // decrypt this epoch's files, so don't hand it back for a new epoch.
+      const cached = keyring[gateId];
+      if (cached && (epoch === undefined || cached.epoch === epoch)) return cached;
+      // Dedupe concurrent unlocks (rapid play clicks on same-gate songs):
+      // one signature prompt per gate+epoch, shared by all callers.
+      const flightKey = `${gateId}:${epoch ?? 'current'}`;
+      const inFlight = unlockInFlightRef.current.get(flightKey);
+      if (inFlight) return inFlight;
+      const promise = (async (): Promise<UnlockedGateKey | null> => {
       const dao = daos.find((d) => d.gateId === gateId);
       if (!dao) {
         showToast('This locked folder could not be found.', 'err');
@@ -505,8 +516,15 @@ export function HavenProvider({ children }: { children: ReactNode }) {
         showToast(plainToastError(err, 'Unlock failed'), 'err');
         return null;
       } finally {
-        setUnlockingGateId(null);
+        setUnlockingGateId((cur) => (cur === gateId ? null : cur));
       }
+      })();
+      unlockInFlightRef.current.set(flightKey, promise);
+      promise.then(
+        () => unlockInFlightRef.current.delete(flightKey),
+        () => unlockInFlightRef.current.delete(flightKey),
+      );
+      return promise;
     },
     [config, daos, keyring, showToast, wallet.address, wallet.connected],
   );
