@@ -254,7 +254,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           const a = document.createElement('a');
           a.href = objectUrl;
           a.download = item.title || 'haven-file';
+          document.body.appendChild(a);
           a.click();
+          a.remove();
           haven.showToast(`Downloaded "${item.title}" (${item.mimeType}).`, 'ok');
         }
       } catch (err) {
@@ -296,7 +298,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         videoElRef.current.pause();
         setIsPlaying(false);
       } else {
-        void videoElRef.current.play();
+        // play() can reject (autoplay policy, interrupted load): don't
+        // leave the UI claiming playback that never started.
+        void videoElRef.current.play().catch(() => setIsPlaying(false));
         setIsPlaying(true);
       }
       return;
@@ -306,7 +310,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         audioRef.current.pause();
         setIsPlaying(false);
       } else {
-        void audioRef.current.play();
+        void audioRef.current.play().catch(() => setIsPlaying(false));
         setIsPlaying(true);
       }
     }
