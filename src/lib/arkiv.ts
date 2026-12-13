@@ -607,7 +607,10 @@ export async function fetchHavenMediaLibrary(config: HavenConfig): Promise<Arkiv
     const items: MediaItem[] = [];
     const seen = new Set<string>();
     const pageSize = 100;
-    const maxRecords = 200;
+    // Aligned with the desktop/bay shelf scans (500): the old 200 cap made
+    // the standalone fallback silently miss every record past the first
+    // 200 by key, even when the embedded desktop cache had all 500.
+    const maxRecords = 500;
     let offset = 0;
 
     while (items.length < maxRecords) {
