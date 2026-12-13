@@ -378,7 +378,12 @@ export function HavenProvider({ children }: { children: ReactNode }) {
   }, [showToast, syncFromBridgeEntities, updateConfig]);
 
   useEffect(() => {
-    void refreshLibrary(false);
+    // Config changes on every Settings keystroke (and on bridge
+    // configChanged): debounce so typing a new shelf address coalesces
+    // into one scan instead of a full paged scan per character. The
+    // manual "Save & look again" button still refreshes immediately.
+    const t = window.setTimeout(() => void refreshLibrary(false), 800);
+    return () => window.clearTimeout(t);
   }, [refreshLibrary]);
 
   // Inspect on-chain ERC-20/721 metadata & balanceOf whenever DAOs or wallet changes
