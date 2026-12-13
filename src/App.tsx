@@ -12,7 +12,7 @@ import { CoverFlowView } from './components/CoverFlowView';
 import { SettingsView } from './components/SettingsView';
 import { StatusBar } from './components/StatusBar';
 import { WinampPlayer, SkinPicker } from './components/WinampPlayer';
-import { builtinSkin, parseWsz, type WinampSkin } from './lib/winampSkin';
+import { builtinSkin, parseWsz, revokeSkinUrls, type WinampSkin } from './lib/winampSkin';
 import { skinCandidates } from './lib/skinCatalog';
 import { fetchAndPrepareMediaUrl } from './lib/aol';
 
@@ -76,6 +76,7 @@ function HavenTunesShell() {
     }
     const { objectUrl } = await fetchAndPrepareMediaUrl(c.item, haven.config, key);
     const bytes = await (await fetch(objectUrl)).arrayBuffer();
+    URL.revokeObjectURL(objectUrl);
     return parseWsz(bytes, c.item.id, c.label, c.item.id);
   }, [haven]);
 
@@ -380,7 +381,7 @@ function HavenTunesShell() {
         candidates={skinCandidates(haven.allItems)}
         onPickCandidate={loadLibrarySkin}
         onRefresh={() => void haven.refreshLibrary(true)}
-        onPickItem={(s) => { setActiveSkin(s); setSkinPickerOpen(false); setWinampMode(true); haven.showToast(`Winamp skin "${s.name}" loaded.`, 'ok'); }}
+        onPickItem={(s) => { revokeSkinUrls(activeSkin); setActiveSkin(s); setSkinPickerOpen(false); setWinampMode(true); haven.showToast(`Winamp skin "${s.name}" loaded.`, 'ok'); }}
       />
       {!winampMode && <StatusBar items={visibleItems} onCreatePlaylist={handleCreatePlaylist} onGenius={handleGenius} />}
 

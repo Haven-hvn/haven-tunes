@@ -10,29 +10,55 @@ export interface WinampSkin {
 const dec = new TextDecoder();
 function u16(b:Uint8Array,o:number){return b[o]|(b[o+1]<<8)}
 function u32(b:Uint8Array,o:number){return (b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0}
+const MAX_ENTRY_BYTES = 16 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 32 * 1024 * 1024;
+const MAX_ENTRIES = 256;
 async function inflate(data:Uint8Array):Promise<Uint8Array>{
   const s=new Blob([data.slice().buffer as ArrayBuffer]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(s).arrayBuffer());
+  // Stream with a hard cap: arrayBuffer() would happily materialize a
+  // zip-bomb entry (a few hundred KB compressing to gigabytes) in RAM.
+  const reader=s.getReader(); const chunks:Uint8Array[]=[]; let total=0;
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done) break;
+    total+=value.byteLength;
+    if(total>MAX_ENTRY_BYTES){ await reader.cancel().catch(()=>undefined); throw new Error('That .wsz entry is too large to be a skin.'); }
+    chunks.push(value);
+  }
+  const out=new Uint8Array(total); let off=0;
+  for(const c of chunks){ out.set(c,off); off+=c.byteLength; }
+  return out;
 }
 export async function unzipWsz(bytes:ArrayBuffer):Promise<Map<string,Uint8Array>>{
   const b=new Uint8Array(bytes); const out=new Map<string,Uint8Array>();
   let eocd=-1; for(let i=b.length-22;i>=0;i--){if(u32(b,i)===0x06054b50){eocd=i;break}}
   if(eocd<0) throw new Error('Not a .wsz file (ZIP archive not found).');
   const count=u16(b,eocd+10); let off=u32(b,eocd+16);
+  if(count>MAX_ENTRIES) throw new Error('That .wsz has too many files to be a skin.');
+  let totalBytes=0;
   for(let n=0;n<count;n++){
     if(u32(b,off)!==0x02014b50) break;
-    const method=u16(b,off+10), csize=u32(b,off+20), _usize=u32(b,off+24);
+    const method=u16(b,off+10), csize=u32(b,off+20), usize=u32(b,off+24);
     const nlen=u16(b,off+28), elen=u16(b,off+30), clen=u16(b,off+32), lho=u32(b,off+42);
     const name=dec.decode(b.slice(off+46,off+46+nlen)).replace(/\\/g,'/');
-    if(u32(b,lho)===0x04034b50){
+    if(u32(b,lho)===0x04034b50 && (method===0||method===8)){
+      if(usize>MAX_ENTRY_BYTES) throw new Error('That .wsz entry is too large to be a skin.');
       const ln=u16(b,lho+26), le=u16(b,lho+28), start=lho+30+ln+le;
       const raw=b.slice(start,start+csize);
-      out.set(name.split('/').pop()!.toUpperCase(), method===8?await inflate(raw):raw);
+      const data=method===8?await inflate(raw):raw;
+      totalBytes+=data.byteLength;
+      if(totalBytes>MAX_TOTAL_BYTES) throw new Error('That .wsz is too large to be a skin.');
+      out.set(name.split('/').pop()!.toUpperCase(), data);
     }
     off+=46+nlen+elen+clen;
   }
   return out;
 }
+/** Release a parsed skin's blob URLs (builtin data-URL sprites are unaffected). */
+export function revokeSkinUrls(skin:WinampSkin):void{
+  for(const url of Object.values(skin.sprites)) if(url.startsWith('blob:')) URL.revokeObjectURL(url);
+}
+
 export async function parseWsz(bytes:ArrayBuffer,id:string,name:string,itemId?:string):Promise<WinampSkin>{
   const files=await unzipWsz(bytes); const sprites:Partial<Record<string,string>>={};
   let maxMainW=275;
