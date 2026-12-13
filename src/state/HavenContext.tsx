@@ -151,7 +151,17 @@ export function HavenProvider({ children }: { children: ReactNode }) {
   );
   const [keyring, setKeyring] = useState<Record<string, UnlockedGateKey>>({});
   const [unlockingGateId, setUnlockingGateId] = useState<string | null>(null);
-  const [pendingOpenEntityKey, setPendingOpenEntityKey] = useState<string | null>(null);
+  // Cold deep link: Desktop 98 puts ?entityKey=… in the iframe URL on first
+  // open, but the openEntity bridge event can beat this listener registering.
+  // Seed from the URL so a cold "Open in Music & Video" keeps its file; warm
+  // opens still arrive via the bridge event below.
+  const [pendingOpenEntityKey, setPendingOpenEntityKey] = useState<string | null>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('entityKey');
+    } catch {
+      return null;
+    }
+  });
 
   const [playlists, setPlaylists] = useState<Playlist[]>(() => loadPlaylists());
   const [localMeta, setLocalMeta] = useState<LocalMeta>(() => loadLocalMeta());
