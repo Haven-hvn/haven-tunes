@@ -386,13 +386,24 @@ export function HavenProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(t);
   }, [refreshLibrary]);
 
-  // Inspect on-chain ERC-20/721 metadata & balanceOf whenever DAOs or wallet changes
+  // Inspect on-chain ERC-20/721 metadata & balanceOf whenever the DAO set
+  // or wallet changes. Keyed by gate-id signature, not liveItems identity:
+  // every bridge sync replaces the items array, which used to re-inspect
+  // 24 gates (multiple RPCs each) on every broadcast even when the set of
+  // folders was unchanged.
+  const daosRef = useRef(daos);
+  daosRef.current = daos;
+  const daoSignature = useMemo(
+    () => daos.slice(0, 24).map((d) => d.gateId).join('|'),
+    [daos],
+  );
   useEffect(() => {
-    if (daos.length === 0) return;
+    const list = daosRef.current;
+    if (list.length === 0) return;
     let cancelled = false;
     void (async () => {
       const inspected = await Promise.all(
-        daos.slice(0, 24).map((d) => inspectDaoGateStanding(d, wallet.address)),
+        list.slice(0, 24).map((d) => inspectDaoGateStanding(d, wallet.address)),
       );
       if (!cancelled) {
         setDaos((prev) => {
@@ -405,7 +416,7 @@ export function HavenProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wallet.address, liveItems]);
+  }, [wallet.address, daoSignature]);
 
   const connect = useCallback(async () => {
     try {
