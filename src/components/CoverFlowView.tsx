@@ -21,7 +21,16 @@ export function CoverFlowView({ items, selectedId, onSelect }: CoverFlowViewProp
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement ||
+        (e.target instanceof HTMLElement && e.target.isContentEditable)
+      )
+        return;
+      // Enter on a focused button activates that button natively — don't
+      // also play the cover item underneath it.
+      if (e.key === 'Enter' && e.target instanceof HTMLButtonElement) return;
       if (e.key === 'ArrowRight') setActiveIdx((i) => Math.min(items.length - 1, i + 1));
       else if (e.key === 'ArrowLeft') setActiveIdx((i) => Math.max(0, i - 1));
       else if (e.key === 'Enter' && focused) void player.playItem(focused, items);
