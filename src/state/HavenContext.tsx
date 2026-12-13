@@ -154,6 +154,8 @@ export function HavenProvider({ children }: { children: ReactNode }) {
   const providerRef = useRef<Eip1193Provider | null>(null);
   const configRef = useRef<HavenConfig>(config);
   configRef.current = config;
+  const walletRef = useRef<WalletState>(wallet);
+  walletRef.current = wallet;
 
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -486,6 +488,9 @@ export function HavenProvider({ children }: { children: ReactNode }) {
   const disconnect = useCallback(() => {
     providerRef.current = null;
     setWallet({ connected: false, address: null, chainId: null, providerName: null });
+    // Disconnecting drops unlocked keys too (matching the desktop kernel):
+    // folders must not stay open under a disconnected identity.
+    setKeyring({});
     showToast('Wallet disconnected.', 'info');
   }, [showToast]);
 
@@ -561,6 +566,18 @@ export function HavenProvider({ children }: { children: ReactNode }) {
             epoch,
             gateId,
           });
+        }
+        // Identity guard: if the wallet disconnected/switched while the
+        // signature was pending, discard the result instead of storing
+        // keys for the previous identity (disconnect also clears).
+        const nowWallet = walletRef.current;
+        if (
+          !nowWallet.connected ||
+          !nowWallet.address ||
+          nowWallet.address.toLowerCase() !== wallet.address.toLowerCase()
+        ) {
+          showToast('Your wallet changed while unlocking — try again.', 'warn');
+          return null;
         }
         setKeyring((prev) => ({ ...prev, [gateId]: key }));
         setDaos((prev) =>
