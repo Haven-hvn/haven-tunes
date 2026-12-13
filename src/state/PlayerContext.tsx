@@ -67,6 +67,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const synthTimerRef = useRef<number | null>(null);
   const blobUrlCache = useRef<Map<string, string>>(new Map());
   const nextRef = useRef<() => void>(() => {});
+  // Playback sequencing: rapid track changes race each other's async
+  // unlock/fetch/play — only the newest playItem may touch the elements.
+  const playSeqRef = useRef(0);
+  const demoTimeRef = useRef(0);
 
   useEffect(() => {
     const audio = new Audio();
@@ -93,12 +97,31 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setIsPlaying(false);
   }, []);
 
+  const startDemoTimer = useCallback((dur: number) => {
+    if (synthTimerRef.current) window.clearInterval(synthTimerRef.current);
+    synthTimerRef.current = window.setInterval(() => {
+      demoTimeRef.current += 0.5;
+      if (demoTimeRef.current >= dur) {
+        if (synthTimerRef.current) window.clearInterval(synthTimerRef.current);
+        synthTimerRef.current = null;
+        demoTimeRef.current = 0;
+        setCurrentTime(0);
+        nextRef.current();
+      } else {
+        setCurrentTime(demoTimeRef.current);
+      }
+    }, 500);
+  }, []);
+
   const playItem = useCallback(
     async (item: MediaItem, nextQueue?: MediaItem[]) => {
+      const seq = ++playSeqRef.current;
+      const isCurrent = () => seq === playSeqRef.current;
       stopAll();
       setCurrentItem(item);
       if (nextQueue) setQueue(nextQueue);
       setCurrentTime(0);
+      demoTimeRef.current = 0;
       setDuration(item.durationSec || 0);
 
       // Optional demo synth track (only when user explicitly enables demo tracks)
@@ -113,14 +136,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         synthRef.current?.start();
         setIsPlaying(true);
         haven.recordPlay(item.id);
-        synthTimerRef.current = window.setInterval(() => {
-          setCurrentTime((t) => {
-            if (t + 0.5 >= (item.durationSec || 180)) {
-              return 0;
-            }
-            return t + 0.5;
-          });
-        }, 500);
+        startDemoTimer(item.durationSec || 180);
         return;
       }
 
@@ -136,11 +152,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (item.encrypted && item.gate && !unlockedKey) {
           setLoadStatus('Asking your wallet to unlock…');
           unlockedKey = (await haven.unlockGate(item.gate.gateId, item.epoch)) ?? undefined;
-          if (!unlockedKey) {
-            setIsLoading(false);
-            setLoadStatus(null);
-            return;
-          }
+          if (!isCurrent()) return;
+          if (!unlockedKey) return;
         }
 
         let objectUrl = blobUrlCache.current.get(item.id);
@@ -151,9 +164,28 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               : 'Buffering media stream…',
           );
           const prepared = await fetchAndPrepareMediaUrl(item, haven.config, unlockedKey);
+          if (!isCurrent()) {
+            URL.revokeObjectURL(prepared.objectUrl);
+            return;
+          }
           objectUrl = prepared.objectUrl;
           blobUrlCache.current.set(item.id, objectUrl);
+          // Bound the cache: blobs hold full decrypted bytes in memory.
+          // Evict oldest-inserted (never the item just cached).
+          while (blobUrlCache.current.size > 20) {
+            let evicted = false;
+            for (const key of blobUrlCache.current.keys()) {
+              if (key === item.id) continue;
+              const stale = blobUrlCache.current.get(key);
+              if (stale) URL.revokeObjectURL(stale);
+              blobUrlCache.current.delete(key);
+              evicted = true;
+              break;
+            }
+            if (!evicted) break;
+          }
         }
+        if (!isCurrent()) return;
 
         setActiveMediaUrl(objectUrl);
 
@@ -170,11 +202,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           setIsPlaying(true);
           haven.recordPlay(item.id);
           window.setTimeout(() => {
+            if (!isCurrent()) return;
             const vid = videoElRef.current;
             if (vid) {
               vid.volume = volume;
               void vid.play().catch(() => {
-                setIsPlaying(false);
+                if (isCurrent()) setIsPlaying(false);
               });
             }
           }, 60);
@@ -194,6 +227,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               nextRef.current();
             };
             await audio.play();
+            if (!isCurrent()) return;
             setIsPlaying(true);
             haven.recordPlay(item.id);
           }
@@ -210,14 +244,17 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           haven.showToast(`Downloaded "${item.title}" (${item.mimeType}).`, 'ok');
         }
       } catch (err) {
+        if (!isCurrent()) return;
         haven.showToast(plainToastError(err, 'Playback failed'), 'err');
         setIsPlaying(false);
       } finally {
-        setIsLoading(false);
-        setLoadStatus(null);
+        if (isCurrent()) {
+          setIsLoading(false);
+          setLoadStatus(null);
+        }
       }
     },
-    [haven, stopAll, volume],
+    [haven, startDemoTimer, stopAll, volume],
   );
 
   const togglePlay = useCallback(() => {
@@ -235,9 +272,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       } else {
         synthRef.current?.start();
         setIsPlaying(true);
-        synthTimerRef.current = window.setInterval(() => {
-          setCurrentTime((t) => (t + 0.5 >= duration ? 0 : t + 0.5));
-        }, 500);
+        demoTimeRef.current = currentTime;
+        startDemoTimer(duration || currentItem.durationSec || 180);
       }
       return;
     }
@@ -260,30 +296,37 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setIsPlaying(true);
       }
     }
-  }, [activeVideoUrl, currentItem, duration, haven.allItems, isPlaying, playItem]);
+  }, [activeVideoUrl, currentItem, currentTime, duration, haven.allItems, isPlaying, playItem, startDemoTimer]);
 
-  const next = useCallback(() => {
-    if (queue.length === 0 || !currentItem) return;
-    if (repeat === 'one') {
-      void playItem(currentItem, queue);
-      return;
-    }
-    const idx = queue.findIndex((x) => x.id === currentItem.id);
-    const nextIdx = shuffle
-      ? Math.floor(Math.random() * queue.length)
-      : idx + 1 < queue.length
-        ? idx + 1
-        : repeat === 'all'
-          ? 0
-          : -1;
-    if (nextIdx >= 0 && queue[nextIdx]) {
-      void playItem(queue[nextIdx], queue);
-    }
-  }, [currentItem, playItem, queue, repeat, shuffle]);
+  // Repeat-one applies to natural track ends, not the Next button: pressing
+  // Next while repeat-one is on must still skip to another track.
+  const advance = useCallback(
+    (fromEnded: boolean) => {
+      if (queue.length === 0 || !currentItem) return;
+      if (fromEnded && repeat === 'one') {
+        void playItem(currentItem, queue);
+        return;
+      }
+      const idx = queue.findIndex((x) => x.id === currentItem.id);
+      const nextIdx = shuffle
+        ? Math.floor(Math.random() * queue.length)
+        : idx + 1 < queue.length
+          ? idx + 1
+          : repeat === 'all'
+            ? 0
+            : -1;
+      if (nextIdx >= 0 && queue[nextIdx]) {
+        void playItem(queue[nextIdx], queue);
+      }
+    },
+    [currentItem, playItem, queue, repeat, shuffle],
+  );
+
+  const next = useCallback(() => advance(false), [advance]);
 
   useEffect(() => {
-    nextRef.current = next;
-  }, [next]);
+    nextRef.current = () => advance(true);
+  }, [advance]);
 
   const seek = useCallback(
     (sec: number) => {
