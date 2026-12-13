@@ -86,6 +86,16 @@ function HavenTunesShell() {
   // loading will replace it later.
   const [activeSkin, setActiveSkin] = useState<WinampSkin>(() => builtinSkin());
   useEffect(() => { localStorage.setItem('haven-tunes:winamp', winampMode ? '1' : '0'); }, [winampMode]);
+
+  // Reconnect recovery: rescan the library as soon as the browser comes
+  // back online instead of waiting for a manual refresh. (Embedded, the
+  // desktop's own rescan also arrives via the bridge.)
+  const refreshLibrary = haven.refreshLibrary;
+  useEffect(() => {
+    const onOnline = () => void refreshLibrary(true);
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [refreshLibrary]);
   const toggleWinamp = useCallback(() => {
     setWinampMode((on) => { if (!on) setSkinPickerOpen(true); return !on; });
   }, []);
