@@ -56,7 +56,7 @@ export async function unzipWsz(bytes:ArrayBuffer):Promise<Map<string,Uint8Array>
 }
 /** Release a parsed skin's blob URLs (builtin data-URL sprites are unaffected). */
 export function revokeSkinUrls(skin:WinampSkin):void{
-  for(const url of Object.values(skin.sprites)) if(url.startsWith('blob:')) URL.revokeObjectURL(url);
+  for(const url of Object.values(skin.sprites)) if(url?.startsWith('blob:')) URL.revokeObjectURL(url);
 }
 
 export async function parseWsz(bytes:ArrayBuffer,id:string,name:string,itemId?:string):Promise<WinampSkin>{
