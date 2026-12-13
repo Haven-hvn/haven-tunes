@@ -66,6 +66,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const synthRef = useRef<RetroSynthEngine | null>(null);
   const synthTimerRef = useRef<number | null>(null);
   const blobUrlCache = useRef<Map<string, string>>(new Map());
+  const sniffedMimeCache = useRef<Map<string, string>>(new Map());
   const nextRef = useRef<() => void>(() => {});
   // Playback sequencing: rapid track changes race each other's async
   // unlock/fetch/play — only the newest playItem may touch the elements.
@@ -157,6 +158,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }
 
         let objectUrl = blobUrlCache.current.get(item.id);
+        let sniffedMimeType = sniffedMimeCache.current.get(item.id);
         if (!objectUrl) {
           setLoadStatus(
             item.encrypted
@@ -169,6 +171,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             return;
           }
           objectUrl = prepared.objectUrl;
+          sniffedMimeType = prepared.sniffedMimeType;
+          if (sniffedMimeType) sniffedMimeCache.current.set(item.id, sniffedMimeType);
           blobUrlCache.current.set(item.id, objectUrl);
           // Bound the cache: blobs hold full decrypted bytes in memory.
           // Evict oldest-inserted (never the item just cached).
@@ -179,6 +183,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               const stale = blobUrlCache.current.get(key);
               if (stale) URL.revokeObjectURL(stale);
               blobUrlCache.current.delete(key);
+              sniffedMimeCache.current.delete(key);
               evicted = true;
               break;
             }
@@ -189,13 +194,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
         setActiveMediaUrl(objectUrl);
 
-        if (item.kind === 'image' || item.mimeType.startsWith('image/')) {
+        // Sniffed presentation mime (unknown-mime records): lets a playable
+        // file reach its player instead of the generic download branch.
+        const mimeType = sniffedMimeType ?? item.mimeType;
+        if (item.kind === 'image' || mimeType.startsWith('image/')) {
           setActiveVideoUrl(null);
           setActiveImageUrl(objectUrl);
           setTheaterOpen(true);
           setIsPlaying(false);
           haven.recordPlay(item.id);
-        } else if (item.kind === 'video' || item.kind === 'drip' || item.mimeType.startsWith('video/')) {
+        } else if (item.kind === 'video' || item.kind === 'drip' || mimeType.startsWith('video/')) {
           setActiveImageUrl(null);
           setActiveVideoUrl(objectUrl);
           setTheaterOpen(true);
@@ -211,7 +219,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               });
             }
           }, 60);
-        } else if (item.kind === 'audio' || item.mimeType.startsWith('audio/')) {
+        } else if (item.kind === 'audio' || mimeType.startsWith('audio/')) {
           setActiveVideoUrl(null);
           setActiveImageUrl(null);
           setTheaterOpen(false);

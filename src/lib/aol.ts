@@ -18,6 +18,7 @@ import {
   registerFeeStreamSession,
 } from './feeStream';
 import { getHavenOsBridge } from './osBridge';
+import { sniffMimeType } from './sniffMime';
 
 export { decryptFileFee, decryptFileFeeRange, deriveFeeKid, encryptFileFee, isFeeEnvelope } from './fee';
 export { closeFeeStreamSession, ensureFeeStreamServiceWorker, FeeStreamingSession } from './feeStream';
@@ -451,7 +452,7 @@ export async function fetchAndPrepareMediaUrl(
   item: MediaItem,
   config: HavenConfig,
   unlockedKey?: UnlockedGateKey,
-): Promise<{ objectUrl: string; decrypted: boolean; bytes: number }> {
+): Promise<{ objectUrl: string; decrypted: boolean; bytes: number; sniffedMimeType?: string }> {
   const initialCandidates = buildCandidateUrls(item, config);
   if (initialCandidates.length === 0) {
     throw new Error('This file has no playable copy attached yet.');
@@ -484,7 +485,10 @@ export async function fetchAndPrepareMediaUrl(
   }
 
   // 2b. Progressive seekable FEE streaming (O(1) CARv1 index + pre-unwrapped CEK + HTTP Range)
-  if (!raw && item.encrypted && unlockedKey) {
+  // Unknown-mime records skip streaming: presentation falls back to sniffing
+  // the decrypted bytes on the full-buffer path below.
+  const mimeIsKnown = Boolean(item.mimeType && item.mimeType !== 'application/octet-stream');
+  if (!raw && item.encrypted && unlockedKey && mimeIsKnown) {
     const swReady = await ensureFeeStreamServiceWorker();
     if (swReady) {
       let contentKeyBytes = unlockedKey.rawKeyMaterial;
@@ -655,15 +659,21 @@ export async function fetchAndPrepareMediaUrl(
     }
   }
 
+  // Sniff fallback (decrypted/plaintext bytes only, never ciphertext):
+  // records with no known mime still deserve a player when their bytes
+  // are recognizably audio/video/image. Known record mime always wins.
+  const sniffedMimeType = mimeIsKnown ? undefined : sniffMimeType(raw);
+
   if (item.encrypted) {
     if (!unlockedKey) {
       throw new Error('This one is locked — unlock its folder once first.');
     }
     const plain = await decryptMediaBytes(raw, unlockedKey, item.gateJsonStr, item.gateJson);
-    const blob = new Blob([toArrayBuffer(plain)], { type: item.mimeType || 'video/mp4' });
-    return { objectUrl: URL.createObjectURL(blob), decrypted: true, bytes: plain.byteLength };
+    const sniffed = mimeIsKnown ? undefined : sniffMimeType(plain);
+    const blob = new Blob([toArrayBuffer(plain)], { type: sniffed || item.mimeType || 'video/mp4' });
+    return { objectUrl: URL.createObjectURL(blob), decrypted: true, bytes: plain.byteLength, sniffedMimeType: sniffed };
   }
 
-  const blob = new Blob([toArrayBuffer(raw)], { type: item.mimeType || 'video/mp4' });
-  return { objectUrl: URL.createObjectURL(blob), decrypted: false, bytes: raw.byteLength };
+  const blob = new Blob([toArrayBuffer(raw)], { type: sniffedMimeType || item.mimeType || 'video/mp4' });
+  return { objectUrl: URL.createObjectURL(blob), decrypted: false, bytes: raw.byteLength, sniffedMimeType };
 }
