@@ -63,9 +63,18 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
         {!haven.scanning && !activePlaylistId && (
           <button
             className="w2k-btn"
-            onClick={() =>
-              haven.showToast('Open Share Files on your desktop to add a song or video here.', 'info')
-            }
+            onClick={() => {
+              // Embedded in Desktop 98: ask the desktop to open Share Files
+              // right here. Standalone, there's no desktop — say where to go.
+              if (haven.osBridgeOrigin && window.parent !== window) {
+                window.parent.postMessage(
+                  { type: 'HAVEN_OS_OPEN_APP', appId: 'haven-bay' },
+                  haven.osBridgeOrigin,
+                );
+              } else {
+                haven.showToast('Open Share Files on your desktop to add a song or video here.', 'info');
+              }
+            }}
           >
             How do I add files?
           </button>
