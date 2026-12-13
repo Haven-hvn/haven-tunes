@@ -49,7 +49,19 @@ export function CoverFlowView({ items, selectedId, onSelect }: CoverFlowViewProp
         </p>
         <button className="w2k-btn" onClick={() => void haven.refreshLibrary(true)}>
           Look again
-        </button>
+        </button>{' '}
+        {!haven.scanning && (
+          <button
+            className="w2k-btn"
+            onClick={() => {
+              if (!haven.openDesktopApp('haven-bay')) {
+                haven.showToast('Open Share Files on your desktop to add a song or video here.', 'info');
+              }
+            }}
+          >
+            How do I add files?
+          </button>
+        )}
       </div>
     );
   }

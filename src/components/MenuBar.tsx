@@ -67,9 +67,13 @@ export function MenuBar({
             <button onClick={() => act(onCreatePlaylist)}>New Playlist…</button>
             <button
               onClick={() =>
-                act(() =>
-                  haven.showToast('Use Share Files on your desktop to add a file here.', 'info'),
-                )
+                act(() => {
+                  // Embedded: the desktop opens Share Files beside this
+                  // window. Standalone: open the desktop deep-linked there.
+                  if (!haven.openDesktopApp('haven-bay')) {
+                    haven.showToast('Use Share Files on your desktop to add a file here.', 'info');
+                  }
+                })
               }
             >
               Share a file…

@@ -121,6 +121,12 @@ interface HavenContextValue {
   clearPendingOpenEntity: () => void;
   toast: ToastMessage | null;
   showToast: (text: string, tone?: ToastMessage['tone']) => void;
+  /**
+   * Open another Desktop 98 app: inside the desktop this asks the host to
+   * open a window (unlocks/wallet carry over); standalone it opens the
+   * desktop deep link in a new tab instead of dead-ending in a toast.
+   */
+  openDesktopApp: (appId: string, params?: { entityKey?: string; gateKey?: string }) => boolean;
 }
 
 const HavenContext = createContext<HavenContextValue | null>(null);
@@ -195,6 +201,25 @@ export function HavenProvider({ children }: { children: ReactNode }) {
       setToast((cur) => (cur?.id === id ? null : cur));
     }, 3400);
   }, []);
+
+  const openDesktopApp = useCallback(
+    (appId: string, params?: { entityKey?: string; gateKey?: string }): boolean => {
+      const embedded = typeof window !== 'undefined' && window.parent !== window;
+      if (embedded && osBridgeOrigin) {
+        window.parent.postMessage(
+          { type: 'HAVEN_OS_OPEN_APP', appId, ...(params ? { params } : {}) },
+          osBridgeOrigin,
+        );
+        return true;
+      }
+      const url = new URL('https://web3-desktop.pinme.dev/');
+      url.searchParams.set('app', appId);
+      if (params?.entityKey) url.searchParams.set('entityKey', params.entityKey);
+      if (params?.gateKey) url.searchParams.set('gateKey', params.gateKey);
+      return window.open(url.toString(), '_blank', 'noopener,noreferrer') !== null;
+    },
+    [osBridgeOrigin],
+  );
 
   const updateConfig = useCallback((patch: Partial<HavenConfig>) => {
     setConfig((prev) => {
@@ -838,6 +863,7 @@ export function HavenProvider({ children }: { children: ReactNode }) {
         clearPendingOpenEntity,
         toast,
         showToast,
+        openDesktopApp,
       }}
     >
       {children}

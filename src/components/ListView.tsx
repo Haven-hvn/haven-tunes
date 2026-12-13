@@ -64,14 +64,9 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
           <button
             className="w2k-btn"
             onClick={() => {
-              // Embedded in Desktop 98: ask the desktop to open Share Files
-              // right here. Standalone, there's no desktop — say where to go.
-              if (haven.osBridgeOrigin && window.parent !== window) {
-                window.parent.postMessage(
-                  { type: 'HAVEN_OS_OPEN_APP', appId: 'haven-bay' },
-                  haven.osBridgeOrigin,
-                );
-              } else {
+              // Embedded: the desktop opens Share Files right here.
+              // Standalone: open the desktop (deep-linked to Share Files).
+              if (!haven.openDesktopApp('haven-bay')) {
                 haven.showToast('Open Share Files on your desktop to add a song or video here.', 'info');
               }
             }}
