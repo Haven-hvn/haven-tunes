@@ -19,7 +19,7 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
   },[p.isPlaying,showEq]);
   const queued = p.queue.length? p.queue: items;
   const pct=p.duration>0?Math.min(100,p.currentTime/p.duration*100):0;
-  const btn=(x:number,label:string,fn:()=>void,w=22)=>(<button key={label} title={label} aria-label={label} onClick={fn} style={{position:'absolute',left:x,top:88,width:w,height:18,opacity:0,cursor:'pointer'}}/>);
+  const btn=(x:number,label:string,fn:()=>void,w=22)=>(<button key={label} className="wa-transport-btn" title={label} aria-label={label} onClick={fn} style={{position:'absolute',left:x,top:88,width:w,height:18,opacity:0,cursor:'pointer'}}/>);
   const win=(url:string,label:string,children:React.ReactNode)=>(
     <div style={{position:'relative',width:275,height:116,background:url?`url(${url})`:skin.bgColor,backgroundSize:'275px 116px',imageRendering:'pixelated',boxShadow:'2px 2px 0 #000'}} role="group" aria-label={label}>
       <span style={{position:'absolute',left:8*sc===8?8:8,top:2,color:'#cfc4ff',fontSize:8,fontFamily:'monospace',letterSpacing:1}}>{label}</span>{children}
