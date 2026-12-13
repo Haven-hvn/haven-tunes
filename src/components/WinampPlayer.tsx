@@ -66,6 +66,16 @@ const PLACEHOLDER_SKIN = {
 };
 export function SkinPicker({open,onClose,activeId,candidates,onPickItem,onPickCandidate,onRefresh}:{open:boolean;onClose:()=>void;activeId:string|null;candidates:{item:MediaItem;label:string}[];onPickItem:(s:WinampSkin)=>void;onPickCandidate:(c:{item:MediaItem;label:string})=>Promise<WinampSkin>;onRefresh:()=>void}){
   const [loadingId,setLoadingId]=useState<string|null>(null); const [error,setError]=useState<string|null>(null);
+  const modalRef=useRef<HTMLDivElement>(null);
+  const closeRef=useRef(onClose); closeRef.current=onClose;
+  useEffect(()=>{
+    if(!open) return;
+    const prev=document.activeElement as HTMLElement|null;
+    modalRef.current?.querySelector<HTMLButtonElement>('.wa-skin-card')?.focus();
+    const onKey=(e:KeyboardEvent)=>{ if(e.key==='Escape') closeRef.current(); };
+    window.addEventListener('keydown',onKey);
+    return ()=>{ window.removeEventListener('keydown',onKey); prev?.focus?.(); };
+  },[open]);
   if(!open) return null;
   const pickBundled = async () => {
     setLoadingId(PLACEHOLDER_SKIN.file); setError(null);
@@ -76,7 +86,7 @@ export function SkinPicker({open,onClose,activeId,candidates,onPickItem,onPickCa
     } catch (e) { setError("That skin couldn't be loaded."); }
     finally { setLoadingId(null); }
   };
-  return (<div className="wa-modal-back" onClick={onClose}><div className="wa-modal" role="dialog" aria-modal="true" aria-label="Choose a Winamp skin" onClick={e=>e.stopPropagation()}>
+  return (<div className="wa-modal-back" onClick={onClose}><div ref={modalRef} className="wa-modal" role="dialog" aria-modal="true" aria-label="Choose a Winamp skin" onClick={e=>e.stopPropagation()}>
     <div className="wa-modal-head"><strong>Pick a skin</strong><button className="w2k-btn w2k-btn-xs" onClick={onClose} aria-label="Close">✕</button></div>
     <p className="wa-modal-sub">Pick a skin.</p>
     <div className="wa-skin-grid">
