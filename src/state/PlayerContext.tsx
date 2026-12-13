@@ -360,6 +360,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     (sec: number) => {
       const clamped = Math.max(0, Math.min(duration || 1, sec));
       setCurrentTime(clamped);
+      // Demo tracks advance from demoTimeRef, not the element clock — a seek
+      // that only sets state is overwritten on the next synth tick.
+      if (currentItem?.demo) demoTimeRef.current = clamped;
       if (activeVideoUrl && videoElRef.current) {
         videoElRef.current.currentTime = clamped;
       } else if (audioRef.current && !currentItem?.demo) {
