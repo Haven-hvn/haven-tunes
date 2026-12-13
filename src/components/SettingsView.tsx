@@ -122,7 +122,13 @@ export function SettingsView() {
         </div>
 
         <div className="w2k-actions-row">
-          <button className="w2k-btn w2k-btn-primary" onClick={() => void haven.refreshLibrary(true)}>
+          <button
+            className="w2k-btn w2k-btn-primary"
+            onClick={() => {
+              haven.showToast('Settings saved — looking for shared files again.', 'ok');
+              void haven.refreshLibrary(true);
+            }}
+          >
             Save &amp; look again
           </button>
           {haven.scanError && <span className="w2k-err-text">Last error: {haven.scanError}</span>}
