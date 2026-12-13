@@ -16,10 +16,13 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const cancelRef = useRef(false);
+  const focusRow = (id: string) =>
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-playlist-row="${id}"]`)?.focus());
   const commitRename = (id: string) => {
     const n = draft.trim();
     if (n) haven.renamePlaylist(id, n);
     setRenamingId(null);
+    focusRow(id);
   };
   const current = player.currentItem;
 
@@ -160,6 +163,7 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
                 if (e.key === 'Escape') {
                   cancelRef.current = true;
                   setRenamingId(null);
+                  focusRow(pl.id);
                 }
               }}
               onBlur={() => {
@@ -173,6 +177,7 @@ export function Sidebar({ source, onSelect }: SidebarProps) {
           ) : (
             <button
               key={pl.id}
+              data-playlist-row={pl.id}
               className={`w2k-sb-item ${source === pl.id ? 'active' : ''}`} aria-current={source === pl.id ? 'true' : undefined}
               title={`${pl.name} (F2 to rename)`}
               onClick={() => onSelect(pl.id as SourceId)}
