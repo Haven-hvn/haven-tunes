@@ -214,13 +214,16 @@ export function MenuBar({
             DESKTOP ✓
           </span>
         ) : (
-          <span
+          <a
             className="win2k-net-pill"
+            href="https://web3-desktop.pinme.dev/?app=haven-media"
+            target="_blank"
+            rel="noopener noreferrer"
             title="Open inside Desktop 98 to share your wallet and unlocks"
           >
             <span className="win2k-led busy" />
-            STANDALONE
-          </span>
+            STANDALONE ↗
+          </a>
         )}
         <span className="win2k-net-pill" title={haven.config.arkivRpcUrl}>
           <span className={`win2k-led ${haven.scanError ? 'err' : haven.scanning ? 'busy' : 'ok'}`} />
