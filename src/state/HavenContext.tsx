@@ -126,6 +126,7 @@ interface HavenContextValue {
 const HavenContext = createContext<HavenContextValue | null>(null);
 
 let toastSeq = 0;
+let welcomeToastShown = false;
 
 /** Plain words first for errors shown in toasts. */
 export function plainToastError(err: unknown, fallback: string): string {
@@ -318,10 +319,14 @@ export function HavenProvider({ children }: { children: ReactNode }) {
             ? `${welcome.wallet.walletName} (Haven OS)`
             : 'Haven OS Shared Wallet',
         });
-        showToast(
-          `Attached to Haven OS Shared Wallet (${welcome.wallet.address.slice(0, 6)}…${welcome.wallet.address.slice(-4)})`,
-          'ok',
-        );
+        // Once per page load, not on every Music & Video window open.
+        if (!welcomeToastShown) {
+          welcomeToastShown = true;
+          showToast(
+            `Attached to Haven OS Shared Wallet (${welcome.wallet.address.slice(0, 6)}…${welcome.wallet.address.slice(-4)})`,
+            'ok',
+          );
+        }
       }
 
       // Pull shared Arkiv entities immediately from Haven OS cache
