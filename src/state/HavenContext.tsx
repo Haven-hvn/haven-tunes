@@ -422,9 +422,14 @@ export function HavenProvider({ children }: { children: ReactNode }) {
     if (list.length === 0) return;
     let cancelled = false;
     void (async () => {
-      const inspected = await Promise.all(
-        list.slice(0, 24).map((d) => inspectDaoGateStanding(d, wallet.address)),
-      );
+      // Batch 4 at a time: each inspection fans out several RPC reads, and
+      // 24-wide parallelism self-inflicts public-RPC rate limiting.
+      const inspected: DataDaoEntry[] = [];
+      const top = list.slice(0, 24);
+      for (let i = 0; i < top.length; i += 4) {
+        if (cancelled) return;
+        inspected.push(...(await Promise.all(top.slice(i, i + 4).map((d) => inspectDaoGateStanding(d, wallet.address)))));
+      }
       if (!cancelled) {
         setDaos((prev) => {
           const map = new Map(inspected.map((d) => [d.gateId, d]));
