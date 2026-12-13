@@ -221,11 +221,10 @@ export async function unlockGateViaVetKd(params: {
   if ('err' in res) {
     const errTag = Object.keys(res.err)[0] ?? 'UnknownError';
     const errVal = res.err[errTag];
-    if (errTag === 'InsufficientBalance' && errVal && typeof errVal === 'object') {
-      const b = errVal as { required?: bigint; actual?: bigint };
-      throw new Error(
-        `This wallet doesn't hold enough yet — the folder needs ${b.required?.toString()}, you have ${b.actual?.toString()}.`,
-      );
+    if (errTag === 'InsufficientBalance') {
+      // Required/actual are in the token's smallest units — meaningless to
+      // people. The folder views already show the formatted balance.
+      throw new Error("This wallet doesn't hold enough of this folder's token yet.");
     }
     throw new Error(`Couldn't unlock this folder (${errTag})${errVal ? `: ${String(errVal)}` : ''}`);
   }
