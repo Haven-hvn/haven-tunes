@@ -1174,3 +1174,4 @@ button:focus-visible {
 .wa-skin-preview.builtin{background:linear-gradient(180deg,#5a4a8a,#241a4a)}
 .wa-modal-foot{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
 .wa-transport-btn:focus-visible{opacity:1 !important;outline:2px solid #cfc4ff;outline-offset:-2px}
+.wa-pl-row:focus-visible{outline:2px solid #cfc4ff;outline-offset:-2px}
