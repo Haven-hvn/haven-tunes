@@ -30,6 +30,7 @@ interface PlayerContextValue {
   setTheaterOpen: (open: boolean) => void;
   playItem: (item: MediaItem, queue?: MediaItem[]) => Promise<void>;
   togglePlay: () => void;
+  stop: () => void;
   next: () => void;
   prev: () => void;
   seek: (sec: number) => void;
@@ -316,6 +317,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [activeVideoUrl, currentItem, currentTime, duration, haven.allItems, isPlaying, playItem, startDemoTimer]);
 
+  /** True stop (vs pause): halt playback and rewind. Winamp's Stop button. */
+  const stop = useCallback(() => {
+    stopAll();
+    if (audioRef.current) audioRef.current.currentTime = 0;
+    if (videoElRef.current) videoElRef.current.currentTime = 0;
+    demoTimeRef.current = 0;
+    setCurrentTime(0);
+  }, [stopAll]);
+
   // Repeat-one applies to natural track ends, not the Next button: pressing
   // Next while repeat-one is on must still skip to another track.
   const advance = useCallback(
@@ -457,6 +467,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setTheaterOpen,
         playItem,
         togglePlay,
+        stop,
         next,
         prev,
         seek,

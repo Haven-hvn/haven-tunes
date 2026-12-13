@@ -36,7 +36,7 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
           <div style={{position:'absolute',left:16,top:66,width:243,height:12,cursor:'pointer'}} onClick={(e)=>{const r=e.currentTarget.getBoundingClientRect();p.seek(((e.clientX-r.left)/r.width)*(p.duration||1));}} title="Seek">
             <div style={{height:4,marginTop:4,background:'#000'}}><div style={{width:`${pct}%`,height:'100%',background:skin.textColor||'#00e000'}}/></div>
           </div>
-          {btn(16,'Previous',p.prev)} {btn(39,'Play / Pause',p.togglePlay)} {btn(61,'Pause',p.togglePlay)} {btn(84,'Stop',p.togglePlay)} {btn(106,'Next',p.next)}
+          {btn(16,'Previous',p.prev)} {btn(39,'Play / Pause',p.togglePlay)} {btn(61,'Pause',p.togglePlay)} {btn(84,'Stop',p.stop)} {btn(106,'Next',p.next)}
           <input type="range" min={0} max={1} step={0.02} value={p.volume} onChange={e=>p.setVolume(Number(e.target.value))} aria-label="Volume" style={{position:'absolute',left:160,top:88,width:80,accentColor:'#8f7fd0'}}/>
           <button onClick={()=>setShowEq(s=>!s)} title="Equalizer" aria-label="Equalizer" aria-pressed={showEq} style={{position:'absolute',left:245,top:88,width:22,height:18,opacity:.85,fontSize:8}}>EQ</button>
           <button onClick={()=>setShowPl(s=>!s)} title="Playlist" aria-label="Playlist" aria-pressed={showPl} style={{position:'absolute',left:245,top:66,width:22,height:18,opacity:.85,fontSize:8}}>PL</button>
