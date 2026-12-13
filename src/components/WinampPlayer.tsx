@@ -41,7 +41,7 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
           <button onClick={()=>setShowEq(s=>!s)} title="Equalizer" aria-label="Equalizer" aria-pressed={showEq} style={{position:'absolute',left:245,top:88,width:22,height:18,opacity:.85,fontSize:8}}>EQ</button>
           <button onClick={()=>setShowPl(s=>!s)} title="Playlist" aria-label="Playlist" aria-pressed={showPl} style={{position:'absolute',left:245,top:66,width:22,height:18,opacity:.85,fontSize:8}}>PL</button>
         </>))}
-        {showEq && win(S['EQMAIN.BMP']||S['MAIN.BMP']!,'EQUALIZER',<canvas ref={barsRef} width={264} height={84} style={{position:'absolute',left:6,top:28,width:264,height:84}}/>)}
+        {showEq && win(S['EQMAIN.BMP']||S['MAIN.BMP']!,'EQUALIZER',<canvas ref={barsRef} width={264} height={84} aria-hidden="true" style={{position:'absolute',left:6,top:28,width:264,height:84}}/>)}
         {showPl && win(S['PLEDIT.BMP']||S['MAIN.BMP']!,'PLAYLIST EDITOR',(
           <div style={{position:'absolute',left:8,top:18,width:259,height:88,overflowY:'auto',background:skin.bgColor||'#000',color:skin.textColor||'#00e000',fontFamily:'monospace',fontSize:10}}>
             {queued.length===0?<div style={{padding:6}}>No tracks — double-click a song in the library.</div>:queued.map((it,i)=>(
