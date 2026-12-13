@@ -43,8 +43,31 @@ function plainKind(item: { mimeType?: string; grp?: string }): string {
 function HavenTunesShell() {
   const haven = useHaven();
   const player = usePlayer();
-  const [source, setSource] = useState<SourceId>('all');
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
+  // Resume the last library view (source + layout) across iframe reloads —
+  // the desktop's session restore remounts this app fresh, so without this
+  // every return resets to All Media/list. Search text deliberately resets:
+  // a stale query silently hiding the library is worse than a fresh box.
+  const [source, setSource] = useState<SourceId>(() => {
+    const saved = localStorage.getItem('haven-tunes:source');
+    if (!saved) return 'all';
+    const staticSources: SourceId[] = [
+      'all', 'music', 'videos', 'images', 'drips', 'my-uploads', 'community',
+      'smart-unlocked', 'smart-recent', 'smart-attested', 'smart-top', 'genius',
+    ];
+    return (staticSources as string[]).includes(saved) || saved.startsWith('dao:') || saved.startsWith('pl:')
+      ? (saved as SourceId)
+      : 'all';
+  });
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    const saved = localStorage.getItem('haven-tunes:view');
+    return saved === 'grid' || saved === 'coverflow' ? saved : 'list';
+  });
+  useEffect(() => {
+    localStorage.setItem('haven-tunes:source', source);
+  }, [source]);
+  useEffect(() => {
+    localStorage.setItem('haven-tunes:view', viewMode);
+  }, [viewMode]);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showInspector, setShowInspector] = useState(true);
