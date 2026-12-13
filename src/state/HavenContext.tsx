@@ -186,11 +186,18 @@ export function HavenProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  // Sequence guards: overlapping syncs (welcome + entitiesChanged bursts +
+  // manual refreshes) must not let a slower older snapshot win.
+  const syncSeqRef = useRef(0);
+  const refreshSeqRef = useRef(0);
+
   const syncFromBridgeEntities = useCallback(
     async (bridge: HavenOsBridgeClient, forceRefresh = false): Promise<boolean> => {
+      const seq = ++syncSeqRef.current;
       const t0 = performance.now();
       try {
         const rawList = await bridge.getEntities({ grpPrefix: 'haven.', refresh: forceRefresh });
+        if (seq !== syncSeqRef.current) return false;
         if (!Array.isArray(rawList) || rawList.length === 0) return false;
         const parsed: MediaItem[] = [];
         const seen = new Set<string>();
@@ -217,27 +224,37 @@ export function HavenProvider({ children }: { children: ReactNode }) {
 
   const refreshLibrary = useCallback(
     async (forceRpc = false) => {
+      const seq = ++refreshSeqRef.current;
+      const isCurrent = () => seq === refreshSeqRef.current;
       setScanning(true);
       setScanError(null);
 
       // Prefer Haven OS shared Arkiv entity cache when embedded
       if (bridgeRef.current?.connectedToHost) {
         const ok = await syncFromBridgeEntities(bridgeRef.current, forceRpc);
+        if (!isCurrent()) return;
         if (ok) {
           setScanning(false);
           return;
         }
       }
 
-      const res = await fetchHavenMediaLibrary(config);
-      setScanning(false);
-      setBlockNumber(res.blockNumber);
-      setLastScanMs(res.elapsedMs);
-      if (res.error) {
-        setScanError(res.error);
+      try {
+        const res = await fetchHavenMediaLibrary(config);
+        if (!isCurrent()) return;
+        setBlockNumber(res.blockNumber);
+        setLastScanMs(res.elapsedMs);
+        if (res.error) {
+          setScanError(res.error);
+        }
+        setLiveItems(res.items);
+        setDaos(buildDataDaoDirectory(res.items));
+      } catch (err) {
+        if (!isCurrent()) return;
+        setScanError(plainToastError(err, 'Could not load the library'));
+      } finally {
+        if (isCurrent()) setScanning(false);
       }
-      setLiveItems(res.items);
-      setDaos(buildDataDaoDirectory(res.items));
     },
     [config, syncFromBridgeEntities],
   );
