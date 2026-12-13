@@ -142,13 +142,12 @@ export function HavenProvider({ children }: { children: ReactNode }) {
   const [scanError, setScanError] = useState<string | null>(null);
   const [blockNumber, setBlockNumber] = useState<number | null>(null);
   const [lastScanMs, setLastScanMs] = useState<number | null>(null);
-  const [liveItems, setLiveItems] = useState<MediaItem[]>(() =>
-    loadCachedMediaLibrary(loadConfig().arkivRpcUrl),
-  );
+  // Parse the cached library once (it was previously JSON-parsed twice at
+  // mount — once for items, once for the DAO directory built from it).
+  const [initialCache] = useState<MediaItem[]>(() => loadCachedMediaLibrary(loadConfig().arkivRpcUrl));
+  const [liveItems, setLiveItems] = useState<MediaItem[]>(initialCache);
   const [localPublished, setLocalPublished] = useState<MediaItem[]>([]);
-  const [daos, setDaos] = useState<DataDaoEntry[]>(() =>
-    buildDataDaoDirectory(loadCachedMediaLibrary(loadConfig().arkivRpcUrl)),
-  );
+  const [daos, setDaos] = useState<DataDaoEntry[]>(() => buildDataDaoDirectory(initialCache));
   const [keyring, setKeyring] = useState<Record<string, UnlockedGateKey>>({});
   const [unlockingGateId, setUnlockingGateId] = useState<string | null>(null);
   // Cold deep link: Desktop 98 puts ?entityKey=… in the iframe URL on first
