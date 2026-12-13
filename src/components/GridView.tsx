@@ -95,8 +95,12 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
               role="button"
               tabIndex={0}
               aria-label={`${c.title}, ${c.sub}${c.lead.gate ? (standing === 'member' ? ', unlocked' : ', locked') : ''}`}
-              onClick={() => onSelect(c.lead.id)}
-              onDoubleClick={() => void player.playItem(c.lead, c.tracks)}
+              onClick={() => {
+                // Second tap/click on the already-selected card plays it —
+                // touch has no reliable double-tap to depend on.
+                if (isSel) void player.playItem(c.lead, c.tracks);
+                else onSelect(c.lead.id);
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void player.playItem(c.lead, c.tracks);
                 else if (e.key === ' ') {
