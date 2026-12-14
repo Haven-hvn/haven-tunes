@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { MediaItem } from '../types';
+import { useScrollRestore } from '../lib/scrollRestore';
 import { useHaven } from '../state/HavenContext';
 import { usePlayer } from '../state/PlayerContext';
 import { LockIcon, PlayIcon, UnlockIcon } from './icons';
@@ -24,6 +25,9 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
   const player = usePlayer();
   const [sortKey, setSortKey] = useState<SortKey>('title');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  useScrollRestore(wrapRef, 'haven-tunes:scroll:list', items.length > 0);
 
   const sorted = useMemo(() => {
     const arr = [...items];
@@ -79,7 +83,7 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
   }
 
   return (
-    <div className="w2k-list-wrap">
+    <div className="w2k-list-wrap" ref={wrapRef}>
       <table className="w2k-table">
         <thead>
           <tr>

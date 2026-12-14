@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { GridGroup, MediaItem } from '../types';
 import { getCoverArtDataUrl } from '../lib/coverArt';
+import { useScrollRestore } from '../lib/scrollRestore';
 import { useHaven } from '../state/HavenContext';
 import { usePlayer } from '../state/PlayerContext';
 import { LockIcon, UnlockIcon } from './icons';
@@ -57,6 +58,9 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
     }));
   }, [groupBy, items]);
 
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  useScrollRestore(gridRef, `haven-tunes:scroll:grid:${groupBy}`, cards.length > 0);
+
   return (
     <div className="w2k-grid-shell">
       <div className="w2k-subbar">
@@ -96,7 +100,7 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
           )}
         </div>
       )}
-      <div className="w2k-grid">
+      <div className="w2k-grid" ref={gridRef}>
         {cards.map((c) => {
           const standing = haven.standingFor(c.lead);
           const isSel = selectedId === c.lead.id;
