@@ -291,6 +291,19 @@ function HavenTunesShell() {
         setDraggingFile(false);
         void handleDropPlay(e.dataTransfer.files);
       }}
+      onPaste={(e) => {
+        // Paste-to-play (copied files / screenshots as audio): same path as
+        // drop-to-play, unless the clipboard carries text for a text field.
+        if (!e.clipboardData.files?.length) return;
+        const target = e.target as HTMLElement;
+        const typingText =
+          target instanceof HTMLTextAreaElement ||
+          target.isContentEditable ||
+          (target instanceof HTMLInputElement && target.type !== 'range' && target.type !== 'checkbox' && target.type !== 'file');
+        if (typingText && e.clipboardData.getData('text/plain')) return;
+        e.preventDefault();
+        void handleDropPlay(e.clipboardData.files);
+      }}
     >
       <h1 className="w2k-sr-only">Music &amp; Video</h1>
       {draggingFile && (
@@ -303,7 +316,7 @@ function HavenTunesShell() {
             color: '#000080', fontWeight: 'bold', fontSize: 18,
           }}
         >
-          Drop to play
+          Drop or paste to play
         </div>
       )}
       <MenuBar
