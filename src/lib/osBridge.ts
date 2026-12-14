@@ -199,15 +199,27 @@ const HAVEN_OS_ICON_SVG =
 
 /**
  * Verifies that a parent host origin is allowed to act as a Haven OS bridge
- * host. Trusted origins are exact only: same-origin, the deployed hosts
- * https://haven-os.pinme.dev and https://haven.pinme.dev, or an explicit
- * allowlist entry (the only way localhost dev origins are admitted).
+ * host. Trusted origins are exact only: same-origin, localhost dev hosts,
+ * the deployed desktop hosts (https://web3-desktop.pinme.dev — the live
+ * deployment — and the legacy https://haven-os.pinme.dev), or an explicit
+ * allowlist entry. https://haven.pinme.dev is haven-dapp, NOT a desktop
+ * host, and is deliberately absent: trusting it let the video library
+ * impersonate the desktop to embedded apps. (The web3-desktop origin was
+ * also missing here, which silently disabled the bridge — shared wallet,
+ * gate keys, media cache — whenever Music & Video ran inside the desktop
+ * at its real domain.)
  */
 export function isTrustedHavenOsOrigin(origin: string, extraAllowed?: readonly string[]): boolean {
   if (!origin || origin === "null") return false;
   if (typeof window !== "undefined" && origin === window.location.origin) return true;
   if (extraAllowed && extraAllowed.includes(origin)) return true;
-  return origin === "https://haven-os.pinme.dev" || origin === "https://haven.pinme.dev";
+  try {
+    const u = new URL(origin);
+    if (u.hostname === "localhost" || u.hostname === "127.0.0.1") return true;
+  } catch {
+    return false;
+  }
+  return origin === "https://web3-desktop.pinme.dev" || origin === "https://haven-os.pinme.dev";
 }
 
 let singletonClient: HavenOsBridgeClient | null = null;
