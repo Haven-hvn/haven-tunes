@@ -117,11 +117,32 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
                 if (isSel) void player.playItem(c.lead, c.tracks);
                 else onSelect(c.lead.id);
               }}
+              data-item-id={c.lead.id}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void player.playItem(c.lead, c.tracks);
                 else if (e.key === ' ') {
                   e.preventDefault();
                   onSelect(c.lead.id);
+                } else if (e.key.startsWith('Arrow')) {
+                  // Arrow navigation across the grid (focus + selection follow,
+                  // mirroring ListView rows); columns derived from layout.
+                  e.preventDefault();
+                  const parent = e.currentTarget.parentElement;
+                  if (!parent) return;
+                  const sibs = Array.from(parent.children) as HTMLElement[];
+                  const idx = sibs.indexOf(e.currentTarget);
+                  if (idx < 0) return;
+                  let target: HTMLElement | undefined;
+                  if (e.key === 'ArrowRight') target = sibs[idx + 1];
+                  else if (e.key === 'ArrowLeft') target = sibs[idx - 1];
+                  else {
+                    const cols = Math.max(1, sibs.filter((s) => s.offsetTop === sibs[0].offsetTop).length);
+                    target = sibs[idx + (e.key === 'ArrowDown' ? cols : -cols)];
+                  }
+                  if (target) {
+                    target.focus();
+                    if (target.dataset.itemId) onSelect(target.dataset.itemId);
+                  }
                 }
               }}
             >
