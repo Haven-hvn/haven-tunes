@@ -45,6 +45,7 @@ export function VideoTheater() {
           <video
             ref={player.videoElRef}
             src={player.activeVideoUrl}
+            poster={item.thumbnailUrl || undefined}
             controls
             playsInline
             className="w2k-video-el"
