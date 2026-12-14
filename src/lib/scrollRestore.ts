@@ -30,8 +30,10 @@ export function useScrollRestore<T extends HTMLElement>(
       saveTimer = window.setTimeout(save, 200);
     };
     el.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pagehide', save);
     return () => {
       el.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pagehide', save);
       window.clearTimeout(saveTimer);
       save();
     };
