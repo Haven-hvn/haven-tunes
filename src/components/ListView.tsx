@@ -154,7 +154,8 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
                     if (!next) return;
                     onSelect(next.id);
                     // Focus follows selection so repeated arrows walk the list.
-                    (e.key === 'ArrowDown' ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling)?.focus();
+                    const sibling = (e.key === 'ArrowDown' ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling) as HTMLElement | null;
+                    sibling?.focus();
                   }
                 }}
               >
