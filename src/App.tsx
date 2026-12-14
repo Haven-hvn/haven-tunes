@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { SourceId, ViewMode } from './types';
+import type { MediaItem, SourceId, ViewMode } from './types';
+import { sniffMimeType } from './lib/sniffMime';
 import { HavenProvider, useHaven } from './state/HavenContext';
 import { PlayerProvider, usePlayer } from './state/PlayerContext';
 import { MenuBar } from './components/MenuBar';
@@ -213,9 +214,98 @@ function HavenTunesShell() {
     [haven.allItems, player.currentItem, selectedId],
   );
 
+  // Drop-to-play: a dropped audio/video/image file plays immediately as a
+  // local library item (session-only object URL; never uploaded).
+  const [draggingFile, setDraggingFile] = useState(false);
+  const dragCounterRef = useRef(0);
+  const handleDropPlay = async (files: FileList | null): Promise<void> => {
+    const f = files?.[0];
+    if (!f) return;
+    let mime = f.type;
+    if (!mime || mime === 'application/octet-stream') {
+      try {
+        const head = new Uint8Array(await f.slice(0, 16).arrayBuffer());
+        mime = sniffMimeType(head) ?? mime;
+      } catch {
+        // fall through with the declared type
+      }
+    }
+    const kind = mime.startsWith('audio/')
+      ? 'audio'
+      : mime.startsWith('video/')
+        ? 'video'
+        : mime.startsWith('image/')
+          ? 'image'
+          : null;
+    if (!kind) {
+      haven.showToast("Tunes plays audio, video and pictures — that file type isn't playable here.", 'warn');
+      return;
+    }
+    const id = `local:${crypto.randomUUID()}`;
+    const item: MediaItem = {
+      id,
+      entityKey: id,
+      grp: kind === 'audio' ? 'haven.audio.full' : kind === 'video' ? 'haven.video.full' : 'haven.image.full',
+      kind,
+      title: f.name.replace(/\.[^.]+$/, '') || f.name,
+      artist: 'Local file',
+      album: '',
+      creator: '',
+      description: '',
+      mimeType: mime || 'application/octet-stream',
+      durationSec: 0,
+      sizeBytes: f.size,
+      createdAtBlock: 0,
+      createdAtMs: Date.now(),
+      mediaUrl: URL.createObjectURL(f),
+      encrypted: false,
+      tags: [],
+      rating: 0,
+      plays: 0,
+    };
+    haven.addLocalPublishedItem(item);
+    void player.playItem(item, [item, ...haven.allItems.filter((i) => i.id !== item.id)]);
+  };
+
   return (
-    <div className="w2k-app">
+    <div
+      className="w2k-app"
+      style={{ position: 'relative' }}
+      onDragEnter={(e) => {
+        if (e.dataTransfer.types.includes('Files')) {
+          dragCounterRef.current += 1;
+          setDraggingFile(true);
+        }
+      }}
+      onDragOver={(e) => e.preventDefault()}
+      onDragLeave={() => {
+        dragCounterRef.current -= 1;
+        if (dragCounterRef.current <= 0) {
+          dragCounterRef.current = 0;
+          setDraggingFile(false);
+        }
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        dragCounterRef.current = 0;
+        setDraggingFile(false);
+        void handleDropPlay(e.dataTransfer.files);
+      }}
+    >
       <h1 className="w2k-sr-only">Music &amp; Video</h1>
+      {draggingFile && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute', inset: 8, zIndex: 50, pointerEvents: 'none',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            border: '3px dashed #000080', background: 'rgba(192,192,192,0.85)',
+            color: '#000080', fontWeight: 'bold', fontSize: 18,
+          }}
+        >
+          Drop to play
+        </div>
+      )}
       <MenuBar
         viewMode={viewMode}
         setViewMode={setViewMode}
