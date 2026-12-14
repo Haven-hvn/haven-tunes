@@ -461,6 +461,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [isPlaying, currentItem]);
 
+  // Seek-bar position for lock-screen/OS media UI, throttled to 1s steps.
+  const lastPositionSyncRef = useRef(-1);
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    if (!currentItem || !(duration > 0)) return;
+    const pos = Math.floor(Math.min(currentTime, duration));
+    if (pos === lastPositionSyncRef.current) return;
+    lastPositionSyncRef.current = pos;
+    try {
+      navigator.mediaSession.setPositionState({ duration, playbackRate: 1, position: pos });
+    } catch {
+      // position state is decorative; never break playback for it
+    }
+  }, [currentItem, currentTime, duration]);
+
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
     const ms = navigator.mediaSession;
