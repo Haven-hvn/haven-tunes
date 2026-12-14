@@ -32,6 +32,7 @@ body,
   height: 100%;
   width: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--w2k-face);
   color: var(--w2k-text);
   font-family: Tahoma, 'MS Sans Serif', 'Segoe UI', sans-serif;
