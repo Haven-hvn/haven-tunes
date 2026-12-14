@@ -431,6 +431,64 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [currentItem, currentTime, playItem, queue, seek]);
 
+  // Media Session: lock-screen / OS media-key controls + now-playing info.
+  // Embedded, the iframe's session surfaces in the browser's media UI just
+  // like a top-level page; standalone it drives the phone lock screen.
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    if (!currentItem) {
+      navigator.mediaSession.metadata = null;
+      return;
+    }
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: currentItem.title,
+        artist: currentItem.artist || currentItem.creator,
+        album: currentItem.album || undefined,
+        artwork: currentItem.thumbnailUrl ? [{ src: currentItem.thumbnailUrl }] : [],
+      });
+    } catch {
+      // Artwork/metadata failures must never break playback.
+    }
+  }, [currentItem]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    } catch {
+      // ignore unsupported states
+    }
+  }, [isPlaying, currentItem]);
+
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    const ms = navigator.mediaSession;
+    const actions: Array<[MediaSessionAction, () => void]> = [
+      ['play', () => { if (!isPlaying) togglePlay(); }],
+      ['pause', () => { if (isPlaying) togglePlay(); }],
+      ['previoustrack', () => prev()],
+      ['nexttrack', () => next()],
+      ['stop', () => stop()],
+    ];
+    for (const [action, handler] of actions) {
+      try {
+        ms.setActionHandler(action, handler);
+      } catch {
+        // action unsupported in this browser — skip it
+      }
+    }
+    return () => {
+      for (const [action] of actions) {
+        try {
+          ms.setActionHandler(action, null);
+        } catch {
+          // already gone
+        }
+      }
+    };
+  }, [togglePlay, prev, next, stop, isPlaying]);
+
   const setVolume = useCallback((v: number) => {
     const clamped = Math.max(0, Math.min(1, v));
     setVolumeState(clamped);
