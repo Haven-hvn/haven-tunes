@@ -108,6 +108,31 @@ function HavenTunesShell() {
       document.title = 'Music & Video — your library';
     };
   }, [player.currentItem]);
+
+  // Space toggles playback when focus isn't on a control (buttons/inputs
+  // keep their native Space behavior); media keys already work via
+  // MediaSession, this covers plain keyboards on the library views.
+  const togglePlayRef = useRef(player.togglePlay);
+  togglePlayRef.current = player.togglePlay;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== ' ' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (
+        !t ||
+        t instanceof HTMLInputElement ||
+        t instanceof HTMLTextAreaElement ||
+        t instanceof HTMLSelectElement ||
+        t.isContentEditable ||
+        (typeof t.closest === 'function' && t.closest('button, a'))
+      )
+        return;
+      e.preventDefault();
+      togglePlayRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const toggleWinamp = useCallback(() => {
     setWinampMode((on) => { if (!on) setSkinPickerOpen(true); return !on; });
   }, []);
