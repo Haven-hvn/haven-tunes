@@ -33,7 +33,25 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
             <div style={{fontSize:11,whiteSpace:'nowrap',textOverflow:'ellipsis',overflow:'hidden'}}>{p.currentItem?`${p.currentItem.artist} - ${p.currentItem.title}`:'MUSIC & VIDEO'}</div>
             <div style={{display:'flex',justifyContent:'space-between',fontSize:10}}><span>{p.loadStatus||(p.isPlaying?'TRACKING':'STOPPED')}{p.shuffle?' SHUF':''}{p.repeat!=='off'?` REP:${p.repeat.toUpperCase()}`:''}</span><span>{fmt(p.currentTime)} / {fmt(p.duration)}</span></div>
           </div>
-          <div style={{position:'absolute',left:16,top:66,width:243,height:12,cursor:'pointer'}} onClick={(e)=>{const r=e.currentTarget.getBoundingClientRect();p.seek(((e.clientX-r.left)/r.width)*(p.duration||1));}} title="Seek">
+          <div
+            role="slider"
+            tabIndex={0}
+            aria-label="Seek"
+            aria-valuemin={0}
+            aria-valuemax={Math.round(p.duration || 0)}
+            aria-valuenow={Math.round(p.currentTime)}
+            aria-valuetext={`${fmt(p.currentTime)} of ${fmt(p.duration)}`}
+            style={{position:'absolute',left:16,top:66,width:243,height:12,cursor:'pointer'}}
+            onClick={(e)=>{const r=e.currentTarget.getBoundingClientRect();p.seek(((e.clientX-r.left)/r.width)*(p.duration||1));}}
+            onKeyDown={(e)=>{
+              const step = e.shiftKey ? 30 : 5;
+              if (e.key === 'ArrowRight') { e.preventDefault(); p.seek(Math.min(p.duration || 0, p.currentTime + step)); }
+              else if (e.key === 'ArrowLeft') { e.preventDefault(); p.seek(Math.max(0, p.currentTime - step)); }
+              else if (e.key === 'Home') { e.preventDefault(); p.seek(0); }
+              else if (e.key === 'End') { e.preventDefault(); p.seek(p.duration || 0); }
+            }}
+            title="Seek (arrow keys)"
+          >
             <div style={{height:4,marginTop:4,background:'#000'}}><div style={{width:`${pct}%`,height:'100%',background:skin.textColor||'#00e000'}}/></div>
           </div>
           {btn(16,'Previous',p.prev)} {btn(39,'Play / Pause',p.togglePlay)} {btn(61,'Pause',p.togglePlay)} {btn(84,'Stop',p.stop)} {btn(106,'Next',p.next)}
