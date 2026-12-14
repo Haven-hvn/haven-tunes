@@ -96,6 +96,17 @@ function HavenTunesShell() {
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
   }, [refreshLibrary]);
+
+  // Tab title follows the now-playing track (standalone tab-spotting);
+  // embedded, the desktop host's active-window title takes precedence.
+  useEffect(() => {
+    document.title = player.currentItem
+      ? `♪ ${player.currentItem.title} — Music & Video`
+      : 'Music & Video — your library';
+    return () => {
+      document.title = 'Music & Video — your library';
+    };
+  }, [player.currentItem]);
   const toggleWinamp = useCallback(() => {
     setWinampMode((on) => { if (!on) setSkinPickerOpen(true); return !on; });
   }, []);
