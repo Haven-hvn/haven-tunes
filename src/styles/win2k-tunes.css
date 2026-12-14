@@ -624,6 +624,19 @@ button:disabled {
   table-layout: fixed;
 }
 
+/* Sortable headers are real buttons (keyboard + screen reader); reset them
+   to look like the plain header text they replace. */
+.w2k-table thead th button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .w2k-table thead th {
   position: sticky;
   top: 0;

@@ -88,27 +88,41 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
         <thead>
           <tr>
             <th style={{ width: 28 }} />
-            <th onClick={() => toggleSort('title')}>
-              Name {sortKey === 'title' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+            <th aria-sort={sortKey === 'title' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+              <button type="button" onClick={() => toggleSort('title')}>
+                Name {sortKey === 'title' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </button>
             </th>
-            <th style={{ width: 58 }} onClick={() => toggleSort('durationSec')}>
-              Time {sortKey === 'durationSec' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+            <th style={{ width: 58 }} aria-sort={sortKey === 'durationSec' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+              <button type="button" onClick={() => toggleSort('durationSec')}>
+                Time {sortKey === 'durationSec' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </button>
             </th>
-            <th onClick={() => toggleSort('artist')}>
-              Creator / Artist {sortKey === 'artist' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+            <th aria-sort={sortKey === 'artist' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+              <button type="button" onClick={() => toggleSort('artist')}>
+                Creator / Artist {sortKey === 'artist' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </button>
             </th>
-            <th onClick={() => toggleSort('album')}>
-              Folder / Album {sortKey === 'album' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+            <th aria-sort={sortKey === 'album' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+              <button type="button" onClick={() => toggleSort('album')}>
+                Folder / Album {sortKey === 'album' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </button>
             </th>
-            <th style={{ width: 64 }} onClick={() => toggleSort('kind')}>
-              Type
+            <th style={{ width: 64 }} aria-sort={sortKey === 'kind' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+              <button type="button" onClick={() => toggleSort('kind')}>
+                Type {sortKey === 'kind' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </button>
             </th>
             <th style={{ width: 128 }}>Access</th>
-            <th style={{ width: 84 }} onClick={() => toggleSort('rating')}>
-              Rating
+            <th style={{ width: 84 }} aria-sort={sortKey === 'rating' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+              <button type="button" onClick={() => toggleSort('rating')}>
+                Rating {sortKey === 'rating' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </button>
             </th>
-            <th style={{ width: 48 }} onClick={() => toggleSort('plays')}>
-              Plays
+            <th style={{ width: 48 }} aria-sort={sortKey === 'plays' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+              <button type="button" onClick={() => toggleSort('plays')}>
+                Plays {sortKey === 'plays' ? (sortDir === 'asc' ? '▲' : '▼') : ''}
+              </button>
             </th>
             {activePlaylistId && <th style={{ width: 32 }} />}
           </tr>
@@ -123,9 +137,26 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
             return (
               <tr
                 key={item.id}
+                tabIndex={0}
                 className={`${idx % 2 === 1 ? 'odd' : ''} ${isSel ? 'selected' : ''} ${isNow ? 'now' : ''}`}
                 onClick={() => onSelect(item.id)}
                 onDoubleClick={() => void player.playItem(item, sorted)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    void player.playItem(item, sorted);
+                  } else if (e.key === ' ') {
+                    e.preventDefault();
+                    onSelect(item.id);
+                  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const next = sorted[idx + (e.key === 'ArrowDown' ? 1 : -1)];
+                    if (!next) return;
+                    onSelect(next.id);
+                    // Focus follows selection so repeated arrows walk the list.
+                    (e.key === 'ArrowDown' ? e.currentTarget.nextElementSibling : e.currentTarget.previousElementSibling)?.focus();
+                  }
+                }}
               >
                 <td className="w2k-col-play">
                   <button
