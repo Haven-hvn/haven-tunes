@@ -82,7 +82,7 @@ export function Toolbar({
           <button className="w2k-round-btn" onClick={player.prev} title="Previous" aria-label="Previous track">
             <PrevIcon />
           </button>
-          <button className="w2k-round-btn w2k-play-btn" onClick={player.togglePlay} title="Play / Pause" aria-label={player.isPlaying ? "Pause" : "Play"}>
+          <button className="w2k-round-btn w2k-play-btn" onClick={player.togglePlay} title="Play / Pause" aria-label={player.isPlaying ? "Pause" : "Play"} aria-keyshortcuts="Space">
             {player.isPlaying ? <PauseIcon size={15} /> : <PlayIcon size={15} />}
           </button>
           <button className="w2k-round-btn" onClick={player.next} title="Next" aria-label="Next track">

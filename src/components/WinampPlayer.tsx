@@ -19,7 +19,7 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
   },[p.isPlaying,showEq]);
   const queued = p.queue.length? p.queue: items;
   const pct=p.duration>0?Math.min(100,p.currentTime/p.duration*100):0;
-  const btn=(x:number,label:string,fn:()=>void,w=22)=>(<button key={label} className="wa-transport-btn" title={label} aria-label={label} onClick={fn} style={{position:'absolute',left:x,top:88,width:w,height:18,opacity:0,cursor:'pointer'}}/>);
+  const btn=(x:number,label:string,fn:()=>void,w=22,keys?:string)=>(<button key={label} className="wa-transport-btn" title={label} aria-label={label} aria-keyshortcuts={keys} onClick={fn} style={{position:'absolute',left:x,top:88,width:w,height:18,opacity:0,cursor:'pointer'}}/>);
   const win=(url:string,label:string,children:React.ReactNode)=>(
     <div style={{position:'relative',width:275,height:116,background:url?`url(${url})`:skin.bgColor,backgroundSize:'275px 116px',imageRendering:'pixelated',boxShadow:'2px 2px 0 #000'}} role="group" aria-label={label}>
       <span style={{position:'absolute',left:8*sc===8?8:8,top:2,color:'#cfc4ff',fontSize:8,fontFamily:'monospace',letterSpacing:1}}>{label}</span>{children}
@@ -54,7 +54,7 @@ export function WinampPlayer({skin,items,onExit,onChangeSkin}:{skin:WinampSkin;i
           >
             <div style={{height:4,marginTop:4,background:'#000'}}><div style={{width:`${pct}%`,height:'100%',background:skin.textColor||'#00e000'}}/></div>
           </div>
-          {btn(16,'Previous',p.prev)} {btn(39,'Play / Pause',p.togglePlay)} {btn(61,'Pause',p.togglePlay)} {btn(84,'Stop',p.stop)} {btn(106,'Next',p.next)}
+          {btn(16,'Previous',p.prev)} {btn(39,'Play / Pause',p.togglePlay,22,'Space')} {btn(61,'Pause',p.togglePlay,22,'Space')} {btn(84,'Stop',p.stop)} {btn(106,'Next',p.next)}
           <input type="range" min={0} max={1} step={0.02} value={p.volume} onChange={e=>p.setVolume(Number(e.target.value))} aria-label="Volume" style={{position:'absolute',left:160,top:88,width:80,accentColor:'#8f7fd0'}}/>
           <button onClick={()=>setShowEq(s=>!s)} title="Equalizer" aria-label="Equalizer" aria-pressed={showEq} style={{position:'absolute',left:245,top:88,width:22,height:18,opacity:.85,fontSize:8}}>EQ</button>
           <button onClick={()=>setShowPl(s=>!s)} title="Playlist" aria-label="Playlist" aria-pressed={showPl} style={{position:'absolute',left:245,top:66,width:22,height:18,opacity:.85,fontSize:8}}>PL</button>
