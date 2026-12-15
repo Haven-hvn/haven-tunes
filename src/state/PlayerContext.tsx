@@ -28,7 +28,7 @@ interface PlayerContextValue {
   activeMediaUrl: string | null;
   theaterOpen: boolean;
   setTheaterOpen: (open: boolean) => void;
-  playItem: (item: MediaItem, queue?: MediaItem[]) => Promise<void>;
+  playItem: (item: MediaItem, queue?: MediaItem[], opts?: { startPaused?: boolean; startAt?: number }) => Promise<void>;
   togglePlay: () => void;
   stop: () => void;
   next: () => void;
@@ -163,7 +163,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const playItem = useCallback(
-    async (item: MediaItem, nextQueue?: MediaItem[]) => {
+    async (item: MediaItem, nextQueue?: MediaItem[], opts?: { startPaused?: boolean; startAt?: number }) => {
       const seq = ++playSeqRef.current;
       const isCurrent = () => seq === playSeqRef.current;
       stopAll();
@@ -182,6 +182,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setDuration(item.durationSec || 180);
         synthRef.current?.configure(item.id);
         synthRef.current?.setVolume(volume);
+        if (opts?.startPaused) {
+          setIsPlaying(false);
+          return;
+        }
         synthRef.current?.start();
         setIsPlaying(true);
         haven.recordPlay(item.id);
@@ -258,16 +262,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           setActiveImageUrl(null);
           setActiveVideoUrl(objectUrl);
           setTheaterOpen(true);
-          setIsPlaying(true);
-          haven.recordPlay(item.id);
+          setIsPlaying(!opts?.startPaused);
+          if (!opts?.startPaused) haven.recordPlay(item.id);
           window.setTimeout(() => {
             if (!isCurrent()) return;
             const vid = videoElRef.current;
             if (vid) {
               vid.volume = volume;
-              void vid.play().catch(() => {
-                if (isCurrent()) setIsPlaying(false);
-              });
+              if (opts?.startPaused) {
+                vid.currentTime = opts.startAt ?? 0;
+              } else {
+                void vid.play().catch(() => {
+                  if (isCurrent()) setIsPlaying(false);
+                });
+              }
             }
           }, 60);
         } else if (item.kind === 'audio' || mimeType.startsWith('audio/')) {
@@ -285,13 +293,24 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               setIsPlaying(false);
               nextRef.current();
             };
-            await audio.play();
-            if (!isCurrent()) return;
-            setIsPlaying(true);
-            haven.recordPlay(item.id);
+            if (opts?.startPaused) {
+              audio.currentTime = opts.startAt ?? 0;
+              setCurrentTime(opts.startAt ?? 0);
+              setIsPlaying(false);
+            } else {
+              await audio.play();
+              if (!isCurrent()) return;
+              setIsPlaying(true);
+              haven.recordPlay(item.id);
+            }
           }
         } else {
-          // Generic file (PDF, ZIP, etc.) — offer download via toast & open in new tab
+          // Generic file (PDF, ZIP, etc.) — offer download via toast & open in new tab.
+          // A paused restore must never trigger that download.
+          if (opts?.startPaused) {
+            setIsPlaying(false);
+            return;
+          }
           setActiveVideoUrl(null);
           setActiveImageUrl(null);
           setTheaterOpen(false);
@@ -417,6 +436,56 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     },
     [activeVideoUrl, currentItem?.demo, duration],
   );
+
+  // Resume state: remember the paused track + position across reloads.
+  // Written whenever paused (incl. seek-while-paused), flushed on pagehide;
+  // demo synth tracks are excluded (their clock isn't element-based).
+  const resumeRef = useRef<{ id: string; position: number } | null>(null);
+  useEffect(() => {
+    if (!currentItem || currentItem.demo || isPlaying) return;
+    const entry = { id: currentItem.id, position: Math.floor(currentTime) };
+    resumeRef.current = entry;
+    try {
+      localStorage.setItem('haven-tunes:resume:v1', JSON.stringify(entry));
+    } catch {
+      // ignore unavailable storage
+    }
+  }, [currentItem, isPlaying, currentTime]);
+  useEffect(() => {
+    const flush = () => {
+      const entry = resumeRef.current;
+      if (!entry) return;
+      try {
+        localStorage.setItem('haven-tunes:resume:v1', JSON.stringify(entry));
+      } catch {
+        // ignore unavailable storage
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
+
+  // Restore once the library first loads: prepare the saved track paused at
+  // its position (no autoplay, no play-count bump). Finished tracks
+  // (position ≥95% of duration) are treated as done and skipped.
+  const resumeRestoredRef = useRef(false);
+  useEffect(() => {
+    if (resumeRestoredRef.current || currentItem || haven.allItems.length === 0) return;
+    let saved: { id?: unknown; position?: unknown } | null = null;
+    try {
+      const raw = localStorage.getItem('haven-tunes:resume:v1');
+      saved = raw ? (JSON.parse(raw) as { id?: unknown; position?: unknown }) : null;
+    } catch {
+      return;
+    }
+    if (!saved || typeof saved.id !== 'string') return;
+    const item = haven.allItems.find((i) => i.id === saved.id);
+    if (!item || item.demo) return;
+    const pos = typeof saved.position === 'number' && Number.isFinite(saved.position) && saved.position > 0 ? saved.position : 0;
+    if (item.durationSec > 0 && pos >= item.durationSec * 0.95) return;
+    resumeRestoredRef.current = true;
+    void playItem(item, haven.allItems, { startPaused: true, startAt: pos });
+  }, [haven.allItems, playItem, currentItem]);
 
   const prev = useCallback(() => {
     if (queue.length === 0 || !currentItem) return;
