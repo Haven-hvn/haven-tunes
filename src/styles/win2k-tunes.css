@@ -30,6 +30,20 @@ html {
   border: 2px solid #e8e4da;
 }
 
+::selection {
+  background: #000080;
+  color: #fff;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+
 :root {
   --w2k-face: #d4d0c8;
   --w2k-face-hi: #eceae4;
