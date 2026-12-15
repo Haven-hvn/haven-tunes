@@ -38,6 +38,26 @@ export function MenuBar({
       }
     };
     const onKey = (e: KeyboardEvent) => {
+      // Alt+letter mnemonics (the underlined letters): open that menu and
+      // focus its first item. Where the browser reserves the combo (e.g.
+      // Chrome's Alt+F) the keydown never reaches us — harmless either way.
+      // Mac Option+letter yields non-ASCII e.key, which never matches.
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        const idx = ['f', 'c', 'v', 'd', 'h'].indexOf(e.key.toLowerCase());
+        if (idx >= 0) {
+          e.preventDefault();
+          setOpenMenu(MENU_ORDER[idx]);
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              barRef.current
+                ?.querySelectorAll('.win2k-menu-wrap')[idx]
+                ?.querySelector<HTMLButtonElement>('.win2k-dropdown button:not(:disabled)')
+                ?.focus();
+            }),
+          );
+          return;
+        }
+      }
       if (e.key !== 'Escape' || !openMenu) return;
       setOpenMenu(null);
       const idx = MENU_ORDER.indexOf(openMenu);
@@ -118,6 +138,7 @@ export function MenuBar({
         <button
           aria-haspopup="menu"
           aria-expanded={openMenu === 'file'}
+          aria-keyshortcuts="Alt+F"
           className={`win2k-menu-btn ${openMenu === 'file' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'file' ? null : 'file')}
         >
@@ -150,6 +171,7 @@ export function MenuBar({
         <button
           aria-haspopup="menu"
           aria-expanded={openMenu === 'controls'}
+          aria-keyshortcuts="Alt+C"
           className={`win2k-menu-btn ${openMenu === 'controls' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'controls' ? null : 'controls')}
         >
@@ -175,6 +197,7 @@ export function MenuBar({
         <button
           aria-haspopup="menu"
           aria-expanded={openMenu === 'view'}
+          aria-keyshortcuts="Alt+V"
           className={`win2k-menu-btn ${openMenu === 'view' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'view' ? null : 'view')}
         >
@@ -215,6 +238,7 @@ export function MenuBar({
         <button
           aria-haspopup="menu"
           aria-expanded={openMenu === 'dao'}
+          aria-keyshortcuts="Alt+D"
           className={`win2k-menu-btn ${openMenu === 'dao' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'dao' ? null : 'dao')}
         >
@@ -242,6 +266,7 @@ export function MenuBar({
         <button
           aria-haspopup="menu"
           aria-expanded={openMenu === 'help'}
+          aria-keyshortcuts="Alt+H"
           className={`win2k-menu-btn ${openMenu === 'help' ? 'open' : ''}`}
           onClick={() => setOpenMenu(openMenu === 'help' ? null : 'help')}
         >
