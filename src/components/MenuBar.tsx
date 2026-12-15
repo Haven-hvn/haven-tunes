@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { SourceId, ViewMode } from '../types';
 import { useHaven } from '../state/HavenContext';
 import { usePlayer } from '../state/PlayerContext';
+
+const MENU_ORDER = ['file', 'controls', 'view', 'dao', 'help'];
 
 interface MenuBarProps {
   viewMode: ViewMode;
@@ -36,7 +38,12 @@ export function MenuBar({
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenMenu(null);
+      if (e.key !== 'Escape' || !openMenu) return;
+      setOpenMenu(null);
+      const idx = MENU_ORDER.indexOf(openMenu);
+      requestAnimationFrame(() => {
+        barRef.current?.querySelectorAll<HTMLButtonElement>('.win2k-menu-btn')[idx]?.focus();
+      });
     };
     window.addEventListener('mousedown', onDocClick);
     window.addEventListener('keydown', onKey);
@@ -44,15 +51,62 @@ export function MenuBar({
       window.removeEventListener('mousedown', onDocClick);
       window.removeEventListener('keydown', onKey);
     };
-  }, []);
+  }, [openMenu]);
 
   const act = (fn: () => void) => {
+    const name = openMenu;
     fn();
     setOpenMenu(null);
+    if (name) {
+      const idx = MENU_ORDER.indexOf(name);
+      requestAnimationFrame(() => {
+        barRef.current?.querySelectorAll<HTMLButtonElement>('.win2k-menu-btn')[idx]?.focus();
+      });
+    }
+  };
+
+  // Classic menubar keys: ←/→ move across menus (opening along the way),
+  // ↓/↑ opens the focused menu and walks its items with wrap-around.
+  const onBarKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    const wrap = target.closest<HTMLElement>('.win2k-menu-wrap');
+    if (!wrap || !barRef.current) return;
+    const wraps = Array.from(barRef.current.querySelectorAll<HTMLElement>('.win2k-menu-wrap'));
+    const wrapIdx = wraps.indexOf(wrap);
+    if (wrapIdx < 0) return;
+    const btn = wrap.querySelector<HTMLButtonElement>('.win2k-menu-btn');
+
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (MENU_ORDER[wrapIdx] !== openMenu) {
+        btn?.click();
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            const mounted = wrap.querySelectorAll<HTMLButtonElement>('.win2k-dropdown button:not(:disabled)');
+            (e.key === 'ArrowDown' ? mounted[0] : mounted[mounted.length - 1])?.focus();
+          }),
+        );
+        return;
+      }
+      const items = Array.from(wrap.querySelectorAll<HTMLButtonElement>('.win2k-dropdown button:not(:disabled)'));
+      if (!items.length) return;
+      const idx = items.indexOf(document.activeElement as HTMLButtonElement);
+      const cur = idx === -1 ? (e.key === 'ArrowDown' ? -1 : 0) : idx;
+      const nextIdx = e.key === 'ArrowDown' ? (cur + 1) % items.length : (cur - 1 + items.length) % items.length;
+      items[nextIdx]?.focus();
+      return;
+    }
+
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && target === btn) {
+      e.preventDefault();
+      const nextIdx = (wrapIdx + (e.key === 'ArrowRight' ? 1 : -1) + MENU_ORDER.length) % MENU_ORDER.length;
+      if (openMenu) setOpenMenu(MENU_ORDER[nextIdx]);
+      barRef.current.querySelectorAll<HTMLButtonElement>('.win2k-menu-btn')[nextIdx]?.focus();
+    }
   };
 
   return (
-    <div className="win2k-menubar" ref={barRef}>
+    <div className="win2k-menubar" ref={barRef} onKeyDown={onBarKeyDown}>
       <div className="win2k-menu-wrap">
         <button
           aria-haspopup="menu"
