@@ -202,6 +202,7 @@ export function Toolbar({
             className="w2k-search"
             placeholder="Search library…  ( / )"
             aria-label="Search library"
+            enterKeyHint="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
