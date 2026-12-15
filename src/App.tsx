@@ -69,7 +69,21 @@ function HavenTunesShell() {
   useEffect(() => {
     localStorage.setItem('haven-tunes:view', viewMode);
   }, [viewMode]);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => {
+    try {
+      return localStorage.getItem('haven-tunes:search') ?? '';
+    } catch {
+      return '';
+    }
+  });
+  useEffect(() => {
+    try {
+      if (search) localStorage.setItem('haven-tunes:search', search);
+      else localStorage.removeItem('haven-tunes:search');
+    } catch {
+      // ignore unavailable storage
+    }
+  }, [search]);
   const [selectedId, setSelectedId] = useState<string | null>(() => {
     try {
       return localStorage.getItem('haven-tunes:selected');
