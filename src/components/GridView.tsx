@@ -58,6 +58,10 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
     }));
   }, [groupBy, items]);
 
+  // Roving tabindex: the selected card (or the first, when the selection is
+  // outside this grouping) is the only Tab stop; arrows move focus+selection.
+  const tabbableCardId = cards.some((c) => c.lead.id === selectedId) ? selectedId : cards[0]?.lead.id;
+
   const gridRef = useRef<HTMLDivElement | null>(null);
   useScrollRestore(gridRef, `haven-tunes:scroll:grid:${groupBy}`, cards.length > 0);
 
@@ -69,6 +73,7 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
           <button
             key={g}
             className={`w2k-subtab ${groupBy === g ? 'active' : ''}`}
+            aria-pressed={groupBy === g}
             onClick={() => setGroupBy(g)}
           >
             {g === 'all' ? 'All Items' : g === 'dao' ? 'Locked folders / Albums' : g === 'creator' ? 'Creators' : 'Media Type'}
@@ -109,7 +114,7 @@ export function GridView({ items, selectedId, onSelect }: GridViewProps) {
               key={c.key}
               className={`w2k-card ${isSel ? 'selected' : ''}`}
               role="button"
-              tabIndex={0}
+              tabIndex={c.lead.id === tabbableCardId ? 0 : -1}
               aria-label={`${c.title}, ${c.sub}${c.lead.gate ? (standing === 'member' ? ', unlocked' : ', locked') : ''}`}
               onClick={() => {
                 // Second tap/click on the already-selected card plays it —

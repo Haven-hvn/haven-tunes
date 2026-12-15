@@ -43,6 +43,10 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
     return arr;
   }, [items, sortDir, sortKey]);
 
+  // Roving tabindex: the selected row (or the first, when the selection was
+  // filtered out) is the only Tab stop; arrows move focus+selection.
+  const tabbableId = sorted.some((i) => i.id === selectedId) ? selectedId : sorted[0]?.id;
+
   const toggleSort = (k: SortKey) => {
     if (sortKey === k) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
     else {
@@ -137,7 +141,7 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
             return (
               <tr
                 key={item.id}
-                tabIndex={0}
+                tabIndex={item.id === tabbableId ? 0 : -1}
                 className={`${idx % 2 === 1 ? 'odd' : ''} ${isSel ? 'selected' : ''} ${isNow ? 'now' : ''}`}
                 onClick={() => onSelect(item.id)}
                 onDoubleClick={() => void player.playItem(item, sorted)}
@@ -162,6 +166,7 @@ export function ListView({ items, selectedId, onSelect, activePlaylistId }: List
                 <td className="w2k-col-play">
                   <button
                     className="w2k-row-play"
+                    tabIndex={-1}
                     aria-label={`Play ${item.title}`}
                     title="Play / Open"
                     onClick={(e) => {
