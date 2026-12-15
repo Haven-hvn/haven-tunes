@@ -76,6 +76,13 @@ export function MenuBar({
     if (wrapIdx < 0) return;
     const btn = wrap.querySelector<HTMLButtonElement>('.win2k-menu-btn');
 
+    // Tabbing away closes the menu (focus moves on naturally; the outside-
+    // mousedown closer never fires for keyboard tabbing).
+    if (e.key === 'Tab' && openMenu) {
+      setOpenMenu(null);
+      return;
+    }
+
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (MENU_ORDER[wrapIdx] !== openMenu) {
